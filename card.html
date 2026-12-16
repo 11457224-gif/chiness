@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>華語功能學派・教師活動辦法與極簡任務卡生成器</title>
+    <style>
+        /* =====================================================================
+           1. 色彩與排版系統（嚴格遵守：零純白 #FFFFFF、零深黑 #000000、17px+ 大字體）
+           ===================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        :root {
+            --bg-page: #F2ECE1;
+            --bg-header: #E8E0D1;
+            --bg-panel: #FAF6EE;
+            --bg-field: #F3EDE2;
+            --bg-field-hover: #EAE2D3;
+
+            --border-soft: #D8CFC0;
+            --border-strong: #C2B6A3;
+
+            --text-main: #2C2520;
+            --text-sub: #5A4F45;
+            --text-muted: #786B5E;
+
+            --accent-sage: #3B695C;
+            --accent-sage-hover: #2E5449;
+            --accent-terracotta: #9E5633;
+            --accent-terracotta-hover: #824426;
+            --accent-ochre: #8C672C;
+
+            /* 老闆卡：柔和莫蘭迪鼠尾草藍綠 */
+            --seller-bg: #E8F0ED;
+            --seller-head: #DCE7E2;
+            --seller-border: #9FB5AE;
+            --seller-badge: #3B695C;
+            --seller-box: #F4F8F6;
+
+            /* 顧客卡：溫暖陶土杏桃色 */
+            --buyer-bg: #F7ECE3;
+            --buyer-head: #EFE0D3;
+            --buyer-border: #D2A88C;
+            --buyer-badge: #9E5633;
+            --buyer-box: #FBF5F0;
+
+            /* 特別條件框 */
+            --cond-bg: #F6E6E4;
+            --cond-border: #CFA09B;
+            --cond-text: #6E2B25;
+
+            /* 開口說句型框 */
+            --say-bg: #E4EFEA;
+            --say-border: #9AB8AD;
+            --say-text: #23473D;
+        }
+
+        html {
+            font-size: 17px;
+        }
+        body {
+            margin: 0;
+            font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.75;
+            overflow-x: hidden;
+        }
+
+        /* 頂部標題欄 */
+        header {
+            background: var(--bg-header);
+            border-bottom: 1.5px solid var(--border-soft);
+            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: 0 3px 12px rgba(44, 37, 32, 0.06);
+        }
+        .header-inner {
+            max-width: 1520px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .logo-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent-sage), var(--accent-terracotta));
+            color: #FAF6EE;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        h1 {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+        .sub-title {
+            font-size: 14.5px;
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+        .header-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* 主雙欄對齊架構 */
+        main {
+            max-width: 1520px;
+            margin: 0 auto;
+            padding: 22px 24px;
+            display: grid;
+            grid-template-columns: 430px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+        @media (max-width: 1100px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+        .panel {
+            background: var(--bg-panel);
+            border: 1.5px solid var(--border-soft);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 6px 20px rgba(44, 37, 32, 0.05);
+        }
+        .section-block {
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+            border-bottom: 1.5px solid var(--border-soft);
+        }
+        .section-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        label {
+            display: block;
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--accent-sage);
+            margin-bottom: 7px;
+        }
+        .field-sub {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-sub);
+            margin-top: 12px;
+            margin-bottom: 5px;
+        }
+        input[type="text"], input[type="number"], select, textarea {
+            width: 100%;
+            background: var(--bg-field);
+            border: 1.5px solid var(--border-strong);
+            color: var(--text-main);
+            border-radius: 11px;
+            padding: 10px 13px;
+            font-size: 16px;
+            font-family: inherit;
+            line-height: 1.55;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-sage);
+            background: var(--bg-panel);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 68px;
+        }
+
+        /* 按鈕系統 */
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            border-radius: 11px;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 10px 15px;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        button:active { transform: scale(0.98); }
+
+        .btn-sage { background: var(--accent-sage); color: #FAF6EE; }
+        .btn-sage:hover { background: var(--accent-sage-hover); }
+
+        .btn-terracotta { background: var(--accent-terracotta); color: #FAF6EE; }
+        .btn-terracotta:hover { background: var(--accent-terracotta-hover); }
+
+        .btn-ochre { background: var(--accent-ochre); color: #FAF6EE; }
+        .btn-ochre:hover { background: #735321; }
+
+        .btn-soft {
+            background: var(--bg-field);
+            color: var(--text-main);
+            border: 1.5px solid var(--border-strong);
+        }
+        .btn-soft:hover { background: var(--bg-field-hover); }
+
+        .btn-grad {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 17px;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--accent-sage), var(--accent-terracotta));
+            color: #FAF6EE;
+            margin-top: 16px;
+            box-shadow: 0 5px 15px rgba(59, 105, 92, 0.22);
+        }
+        .btn-grad:hover { filter: brightness(1.05); }
+
+        /* 5 個主題一鍵範例膠囊 */
+        .preset-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 9px;
+        }
+        .pill-btn {
+            background: var(--bg-field);
+            color: var(--text-main);
+            border: 1.5px solid var(--border-strong);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .pill-btn:hover, .pill-btn.active {
+            background: var(--seller-head);
+            color: var(--say-text);
+            border-color: var(--accent-sage);
+        }
+
+        /* 人數滑桿與數字連動列 */
+        .count-row {
+            display: grid;
+            grid-template-columns: 1fr 90px;
+            gap: 12px;
+            align-items: center;
+        }
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-sage);
+            cursor: pointer;
+            height: 8px;
+        }
+
+        /* 漢語拼音版 vs 無拼音版 單選切換鈕 */
+        .radio-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .radio-card {
+            background: var(--bg-field);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 11px;
+            padding: 10px 12px;
+            text-align: center;
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text-sub);
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s;
+        }
+        .radio-card.active {
+            background: var(--seller-head);
+            border-color: var(--accent-sage);
+            color: var(--say-text);
+            box-shadow: 0 2px 8px rgba(59, 105, 92, 0.15);
+        }
+
+        .check-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-field);
+            border: 1.5px solid var(--border-soft);
+            border-radius: 11px;
+            padding: 10px 14px;
+            margin-top: 12px;
+            cursor: pointer;
+        }
+        .check-row input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent-sage);
+            cursor: pointer;
+        }
+
+        /* =====================================================================
+           2. 右側主畫面：區塊一（給老師看的活動辦法）＋ 區塊二（學生極簡任務卡）
+           ===================================================================== */
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            min-width: 0;
+        }
+
+        /* 區塊一：教師活動辦法 */
+        .playbook-card {
+            background: var(--bg-panel);
+            border: 1.5px solid var(--border-soft);
+            border-left: 7px solid var(--accent-sage);
+            border-radius: 18px;
+            padding: 22px 24px;
+            box-shadow: 0 6px 20px rgba(44, 37, 32, 0.05);
+        }
+        .playbook-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1.5px solid var(--border-soft);
+        }
+        .playbook-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--accent-sage);
+            margin: 0;
+        }
+        .playbook-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .playbook-list {
+            margin: 0;
+            padding-left: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 16.5px;
+            color: var(--text-main);
+            line-height: 1.75;
+        }
+        .playbook-list strong {
+            color: var(--accent-sage);
+        }
+        .role-pill-inline {
+            display: inline-block;
+            padding: 1px 10px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 15px;
+        }
+        .pill-seller { background: var(--seller-head); color: var(--say-text); border: 1px solid var(--seller-border); }
+        .pill-buyer { background: var(--buyer-head); color: #6B361B; border: 1px solid var(--buyer-border); }
+
+        /* 區塊二：極簡任務卡標題與篩選列 */
+        .cards-section-head {
+            background: var(--bg-panel);
+            border: 1.5px solid var(--border-soft);
+            border-radius: 16px;
+            padding: 14px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .cards-section-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0;
+        }
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .filter-btn {
+            background: var(--bg-field);
+            color: var(--text-sub);
+            border: 1.5px solid var(--border-strong);
+            font-size: 14.5px;
+            padding: 7px 14px;
+        }
+        .filter-btn.active {
+            background: var(--accent-sage);
+            color: #FAF6EE;
+            border-color: var(--accent-sage);
+        }
+
+        /* 雙欄等高極簡任務卡網格 */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            align-items: stretch;
+        }
+        @media (max-width: 900px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .mini-card {
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 6px 18px rgba(44, 37, 32, 0.06);
+        }
+        .mini-card.seller {
+            background: var(--seller-bg);
+            border: 2px solid var(--seller-border);
+            border-top: 7px solid var(--seller-badge);
+        }
+        .mini-card.buyer {
+            background: var(--buyer-bg);
+            border: 2px solid var(--buyer-border);
+            border-top: 7px solid var(--buyer-badge);
+        }
+
+        .mc-top {
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px dashed var(--border-strong);
+        }
+        .mini-card.seller .mc-top { background: var(--seller-head); }
+        .mini-card.buyer .mc-top { background: var(--buyer-head); }
+
+        .mc-role-title {
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.35;
+        }
+        .mc-check-box {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-sub);
+            background: var(--bg-panel);
+            border: 1.5px solid var(--border-strong);
+            padding: 4px 12px;
+            border-radius: 9px;
+        }
+
+        /* 極簡 4 行主體 */
+        .mc-body {
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
+        }
+        .mc-row {
+            border-radius: 12px;
+            padding: 12px 15px;
+        }
+        .mini-card.seller .mc-row.items {
+            background: var(--seller-box);
+            border: 1.5px solid var(--seller-border);
+        }
+        .mini-card.buyer .mc-row.items {
+            background: var(--buyer-box);
+            border: 1.5px solid var(--buyer-border);
+        }
+        .mc-row.cond {
+            background: var(--cond-bg);
+            border: 1.5px dashed var(--cond-border);
+            color: var(--cond-text);
+        }
+        .mc-row.goal {
+            background: var(--bg-panel);
+            border: 1.5px solid var(--border-strong);
+        }
+        .mc-row.say {
+            background: var(--say-bg);
+            border: 1.5px solid var(--say-border);
+            color: var(--say-text);
+            margin-top: auto;
+        }
+
+        .mc-label {
+            font-size: 14.5px;
+            font-weight: 800;
+            opacity: 0.85;
+            margin-bottom: 4px;
+        }
+        .mc-hanzi {
+            font-size: 19px;
+            font-weight: 800;
+            line-height: 1.65;
+        }
+        .mc-hanzi[contenteditable="true"]:focus {
+            outline: none;
+            border-bottom: 2px solid var(--accent-sage);
+        }
+        .mc-pinyin {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--accent-sage);
+            font-family: Arial, "Noto Sans", sans-serif;
+            line-height: 1.45;
+            margin-bottom: 2px;
+        }
+        .mini-card.buyer .mc-pinyin {
+            color: var(--accent-terracotta);
+        }
+        .mc-row.cond .mc-pinyin {
+            color: #8F3B33;
+        }
+        .mc-row.say .mc-pinyin {
+            color: #2E5C4F;
+        }
+
+        /* 通知列 */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 99;
+            background: var(--text-main);
+            border: 2px solid var(--accent-sage);
+            color: #FAF6EE;
+            padding: 13px 20px;
+            border-radius: 13px;
+            font-size: 16px;
+            font-weight: 700;
+            box-shadow: 0 10px 24px rgba(44, 37, 32, 0.25);
+            display: none;
+        }
+
+        /* =====================================================================
+           3. A4 雙欄列印排版（一鍵印出活動辦法＋極簡任務卡）
+           ===================================================================== */
+        @media print {
+            body {
+                background: #FAF6EE !important;
+                color: #2C2520 !important;
+                font-size: 15px !important;
+            }
+            header, aside, .playbook-actions, .cards-section-head, .toast {
+                display: none !important;
+            }
+            main {
+                display: block !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+            .playbook-card {
+                border: 1.5px solid #C2B6A3 !important;
+                box-shadow: none !important;
+                margin-bottom: 16px !important;
+                padding: 14px 18px !important;
+            }
+            .cards-grid {
+                grid-template-columns: 1fr 1fr !important;
+                gap: 14px !important;
+            }
+            .mini-card {
+                box-shadow: none !important;
+                border: 2px dashed #786B5E !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="title-group">
+            <div class="logo-box">🏮</div>
+            <div>
+                <h1>華語功能學派・教師活動辦法與極簡任務卡生成器</h1>
+                <div class="sub-title">上面給老師看清晰活動辦法，下面給學生拿極簡 4 行任務卡（支援「有漢語拼音」與「無拼音」一鍵切換）</div>
+            </div>
+        </div>
+        <div class="header-btns">
+            <button type="button" class="btn-sage" id="btnTopDownloadHtml">⬇️ 下載離線任務卡 (.html)</button>
+            <button type="button" class="btn-terracotta" id="btnTopDownloadTxt">📄 下載活動辦法與卡片 (.txt)</button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <!-- =================================================================
+         左側：教師設定區（精簡好填）
+         ================================================================= -->
+    <aside class="panel">
+        <!-- 1. 課次與情境主題 -->
+        <div class="section-block">
+            <label for="topicInput">1. 課次與情境主題</label>
+            <input type="text" id="topicInput" value="逛夜市買東西" placeholder="請輸入單元主題...">
+            <div class="preset-pills" id="presetPills">
+                <button type="button" class="pill-btn active" data-preset="night_market">🏮 逛夜市買東西</button>
+                <button type="button" class="pill-btn" data-preset="restaurant">🍜 餐廳點餐</button>
+                <button type="button" class="pill-btn" data-preset="mrt">🚇 問路搭捷運</button>
+                <button type="button" class="pill-btn" data-preset="convenience_store">🏪 超商換貨</button>
+                <button type="button" class="pill-btn" data-preset="clinic">🏥 診所掛號</button>
+            </div>
+        </div>
+
+        <!-- 2. 學生程度與已學詞彙句型 -->
+        <div class="section-block">
+            <label for="levelSelect">2. 學生程度與已學詞彙句型</label>
+            <select id="levelSelect">
+                <option value="A1 初級一">A1 初級一（零起點／基礎短句）</option>
+                <option value="A2 初級二" selected>A2 初級二（日常對話／問價協商）</option>
+                <option value="B1 中級一">B1 中級一（生活情境／說明原因）</option>
+            </select>
+
+            <div class="field-sub">本課已學生詞（簡短詞彙）</div>
+            <input type="text" id="vocabInput" value="多少錢、太貴了、便宜一點、辣、不要、杯、碗">
+
+            <div class="field-sub">本課目標句型（開口提示用）</div>
+            <textarea id="patternInput">老闆，這個多少錢？能不能便宜一點？
+我要一杯珍珠奶茶，不要冰。</textarea>
+        </div>
+
+        <!-- 3. 全班總人數 -->
+        <div class="section-block">
+            <label for="studentCountInput">3. 全班總人數（4～30 人）</label>
+            <div class="count-row">
+                <input type="range" id="studentCountRange" min="4" max="30" value="12">
+                <input type="number" id="studentCountInput" min="4" max="30" value="12">
+            </div>
+        </div>
+
+        <!-- 4. 任務卡顯示模式一鍵切換 -->
+        <div class="section-block">
+            <label>4. 任務卡顯示模式一鍵切換</label>
+            <div class="radio-switch">
+                <div class="radio-card active" id="modeWithPinyin">🔤 有漢語拼音版<br><span style="font-size:12.5px;font-weight:500;">（初級適用）</span></div>
+                <div class="radio-card" id="modeNoPinyin">🀄 無漢語拼音版<br><span style="font-size:12.5px;font-weight:500;">（純漢字進階）</span></div>
+            </div>
+
+            <label class="check-row" for="showHintCheck">
+                <span style="font-size:15.5px;font-weight:700;color:var(--text-main);">💬 顯示開口句型提示（1 句）</span>
+                <input type="checkbox" id="showHintCheck" checked>
+            </label>
+
+            <button type="button" class="btn-grad" id="btnGenerateAll">✨ 更新活動辦法與極簡任務卡</button>
+        </div>
+    </aside>
+
+    <!-- =================================================================
+         右側主畫面：上（給老師看的活動辦法）＋ 下（學生用極簡任務卡）
+         ================================================================= -->
+    <section class="right-col">
+        <!-- 區塊一：給老師看的課堂活動辦法 -->
+        <div class="playbook-card">
+            <div class="playbook-header">
+                <h2 class="playbook-title" id="playbookTitle">📋 給老師看的課堂活動辦法：逛夜市買東西</h2>
+                <div class="playbook-actions">
+                    <button type="button" class="btn-soft" id="btnCopyPlaybook">📋 複製活動辦法</button>
+                    <button type="button" class="btn-ochre" id="btnPrintAll">🖨️ 列印活動辦法＋任務卡 (A4)</button>
+                </div>
+            </div>
+            <ol class="playbook-list" id="playbookList"></ol>
+        </div>
+
+        <!-- 區塊二：學生用極簡任務卡（供參考・可直接修改與列印） -->
+        <div class="cards-section-head">
+            <h3 class="cards-section-title" id="cardsSectionTitle">🪪 學生用極簡任務卡（全班共 12 張・點擊文字可直接修改）</h3>
+            <div class="filter-group">
+                <button type="button" class="filter-btn active" data-filter="all" id="filterAll">全部 (12)</button>
+                <button type="button" class="filter-btn" data-filter="seller" id="filterSeller">老闆卡 (4)</button>
+                <button type="button" class="filter-btn" data-filter="buyer" id="filterBuyer">顧客卡 (8)</button>
+            </div>
+        </div>
+
+        <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+</main>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+(function() {
+    // =====================================================================
+    // 1. 內建 5 大情境資料（每張卡嚴格精簡為 4 行，附精準帶聲調漢語拼音）
+    // =====================================================================
+    var PRESETS = {
+        night_market: {
+            topic: "逛夜市買東西",
+            level: "A2 初級二",
+            vocab: "多少錢、太貴了、便宜一點、辣、不要、杯、碗",
+            patterns: [
+                { zh: "老闆，這個多少錢？能不能便宜一點？", py: "Lǎobǎn, zhège duōshao qián? Néng bu néng piányi yìdiǎn?" },
+                { zh: "我要一杯珍珠奶茶，不要冰。", py: "Wǒ yào yì bēi zhēnzhū nǎichá, bú yào bīng." }
+            ],
+            sellerName: "老闆",
+            sellerPy: "Lǎobǎn kǎ",
+            buyerName: "顧客",
+            buyerPy: "Gùkè kǎ",
+            sellers: [
+                {
+                    itemsZh: "珍珠奶茶 50 元、紅茶 30 元",
+                    itemsPy: "Zhēnzhū nǎichá 50 yuán, hóngchá 30 yuán",
+                    condZh: "今天沒有小杯，只有大杯。",
+                    condPy: "Jīntiān méiyǒu xiǎo bēi, zhǐ yǒu dà bēi.",
+                    goalZh: "賣出 2 杯飲料。",
+                    goalPy: "Màichū liǎng bēi yǐnliào."
+                },
+                {
+                    itemsZh: "大雞排 80 元、甜不辣 45 元",
+                    itemsPy: "Dà jīpái 80 yuán, tiánbúlà 45 yuán",
+                    condZh: "雞排不能便宜；買兩份便宜 10 元。",
+                    condPy: "Jīpái bù néng piányi; mǎi liǎng fèn piányi 10 yuán.",
+                    goalZh: "賣出 2 樣東西。",
+                    goalPy: "Màichū liǎng yàng dōngxi."
+                },
+                {
+                    itemsZh: "臭豆腐 60 元、牛肉麵 120 元",
+                    itemsPy: "Chòudòufu 60 yuán, niúròumiàn 120 yuán",
+                    condZh: "臭豆腐賣完了！問客人要不要吃麵。",
+                    condPy: "Chòudòufu màiwán le! Wèn kèrén yào bu yào chī miàn.",
+                    goalZh: "請客人改買牛肉麵。",
+                    goalPy: "Qǐng kèrén gǎi mǎi niúròumiàn."
+                },
+                {
+                    itemsZh: "芒果冰 100 元、西瓜汁 40 元",
+                    itemsPy: "Mángguǒbīng 100 yuán, xīguāzhī 40 yuán",
+                    condZh: "只收現金，不能刷卡。",
+                    condPy: "Zhǐ shōu xiànjīn, bù néng shuākǎ.",
+                    goalZh: "賣出 1 碗冰和 1 杯果汁。",
+                    goalPy: "Màichū yì wǎn bīng hé yì bēi guǒzhī."
+                }
+            ],
+            buyers: [
+                {
+                    itemsZh: "買 1 杯珍珠奶茶、1 份大雞排",
+                    itemsPy: "Mǎi yì bēi zhēnzhū nǎichá, yí fèn dà jīpái",
+                    condZh: "只有 120 元，雞排不要辣。",
+                    condPy: "Zhǐ yǒu 120 yuán, jīpái bú yào là.",
+                    goalZh: "買齊東西，不能超過 120 元。",
+                    goalPy: "Mǎiqí dōngxi, bù néng chāoguò 120 yuán."
+                },
+                {
+                    itemsZh: "買 1 份臭豆腐、1 杯紅茶",
+                    itemsPy: "Mǎi yí fèn chòudòufu, yì bēi hóngchá",
+                    condZh: "不吃辣，紅茶要少冰。",
+                    condPy: "Bù chī là, hóngchá yào shǎobīng.",
+                    goalZh: "如果沒有臭豆腐，改買別的吃的。",
+                    goalPy: "Rúguǒ méiyǒu chòudòufu, gǎi mǎi biéde chī de."
+                },
+                {
+                    itemsZh: "買 2 份甜不辣、1 杯西瓜汁",
+                    itemsPy: "Mǎi liǎng fèn tiánbúlà, yì bēi xīguāzhī",
+                    condZh: "覺得太貴了，一定要殺價！",
+                    condPy: "Juéde tài guì le, yídìng yào shājià!",
+                    goalZh: "請老闆便宜 10 元。",
+                    goalPy: "Qǐng lǎobǎn piányi 10 yuán."
+                },
+                {
+                    itemsZh: "買 1 碗芒果冰、1 碗牛肉麵",
+                    itemsPy: "Mǎi yì wǎn mángguǒbīng, yì wǎn niúròumiàn",
+                    condZh: "你只有 200 元現金。",
+                    condPy: "Nǐ zhǐ yǒu 200 yuán xiànjīn.",
+                    goalZh: "問清楚價錢，不要超過 200 元。",
+                    goalPy: "Wèn qīngchu jiàqian, bú yào chāoguò 200 yuán."
+                }
+            ]
+        },
+        restaurant: {
+            topic: "餐廳點餐",
+            level: "A2 初級二",
+            vocab: "點菜、菜單、牛肉麵、炒飯、水餃、不吃牛、不要辣、買單",
+            patterns: [
+                { zh: "我要一碗牛肉麵，不要辣。", py: "Wǒ yào yì wǎn niúròumiàn, bú yào là." },
+                { zh: "請問你們有什麼好吃的？", py: "Qǐngwèn nǐmen yǒu shénme hǎochī de?" }
+            ],
+            sellerName: "服務生",
+            sellerPy: "Fúwùshēng kǎ",
+            buyerName: "客人",
+            buyerPy: "Kèrén kǎ",
+            sellers: [
+                {
+                    itemsZh: "牛肉麵 140 元、蛋炒飯 80 元、青菜 40 元",
+                    itemsPy: "Niúròumiàn 140 yuán, dànchǎofàn 80 yuán, qīngcài 40 yuán",
+                    condZh: "今天水餃賣完了！牛肉麵有一點辣。",
+                    condPy: "Jīntiān shuǐjiǎo màiwán le! Niúròumiàn yǒu yìdiǎn là.",
+                    goalZh: "幫客人點好一道主食和一道青菜。",
+                    goalPy: "Bāng kèrén diǎnhǎo yí dào zhǔshí hé yí dào qīngcài."
+                },
+                {
+                    itemsZh: "麻醬麵 70 元、酸辣湯 45 元、水餃 75 元",
+                    itemsPy: "Májiàngmiàn 70 yuán, suānlàtāng 45 yuán, shuǐjiǎo 75 yuán",
+                    condZh: "只能付現金，不能刷卡。",
+                    condPy: "Zhǐ néng fù xiànjīn, bù néng shuākǎ.",
+                    goalZh: "說出總共多少錢並結帳。",
+                    goalPy: "Shuōchū zǒnggòng duōshao qián bìng jiézhàng."
+                }
+            ],
+            buyers: [
+                {
+                    itemsZh: "點 1 份主食、1 份青菜",
+                    itemsPy: "Diǎn yí fèn zhǔshí, yí fèn qīngcài",
+                    condZh: "你不吃牛肉，也完全不吃辣。",
+                    condPy: "Nǐ bù chī niúròu, yě wánquán bù chī là.",
+                    goalZh: "請服務生推薦你能吃的菜。",
+                    goalPy: "Qǐng fúwùshēng tuījiàn nǐ néng chī de cài."
+                },
+                {
+                    itemsZh: "點 1 份水餃、1 碗湯",
+                    itemsPy: "Diǎn yí fèn shuǐjiǎo, yì wǎn tāng",
+                    condZh: "你只有 120 元現金。",
+                    condPy: "Nǐ zhǐ yǒu 120 yuán xiànjīn.",
+                    goalZh: "如果沒有水餃，改點別的。",
+                    goalPy: "Rúguǒ méiyǒu shuǐjiǎo, gǎi diǎn biéde."
+                }
+            ]
+        },
+        mrt: {
+            topic: "問路搭捷運",
+            level: "A1 初級一",
+            vocab: "請問、捷運、怎麼走、紅線、藍線、幾站、出口、左轉、右轉",
+            patterns: [
+                { zh: "請問去台北 101 怎麼走？", py: "Qǐngwèn qù Táiběi 101 zěnme zǒu?" },
+                { zh: "坐捷運要坐幾站？", py: "Zuò jiéyùn yào zuò jǐ zhàn?" }
+            ],
+            sellerName: "站務員",
+            sellerPy: "Zhànwùyuán kǎ",
+            buyerName: "旅客",
+            buyerPy: "Lǚkè kǎ",
+            sellers: [
+                {
+                    itemsZh: "去台北 101：搭紅線坐 7 站，4 號出口",
+                    itemsPy: "Qù Táiběi 101: dā hóngxiàn zuò 7 zhàn, 4 hào chūkǒu",
+                    condZh: "不用換車，出站右轉就到了。",
+                    condPy: "Bú yòng huànchē, chūzhàn yòuzhuǎn jiù dào le.",
+                    goalZh: "告訴旅客搭哪條線、坐幾站。",
+                    goalPy: "Gàosu lǚkè dā nǎ tiáo xiàn, zuò jǐ zhàn."
+                },
+                {
+                    itemsZh: "去西門町：搭藍線坐 1 站，6 號出口",
+                    itemsPy: "Qù Xīméndīng: dā lánxiàn zuò 1 zhàn, 6 hào chūkǒu",
+                    condZh: "6 號出口在左邊。",
+                    condPy: "6 hào chūkǒu zài zuǒbiān.",
+                    goalZh: "說清楚幾號出口出去。",
+                    goalPy: "Shuō qīngchu jǐ hào chūkǒu chūqù."
+                }
+            ],
+            buyers: [
+                {
+                    itemsZh: "你想去「台北 101」看風景",
+                    itemsPy: "Nǐ xiǎng qù Táiběi 101 kàn fēngjǐng",
+                    condZh: "你不知道要搭紅線還是藍線。",
+                    condPy: "Nǐ bù zhīdào yào dā hóngxiàn háishi lánxiàn.",
+                    goalZh: "問清楚坐幾站、幾號出口。",
+                    goalPy: "Wèn qīngchu zuò jǐ zhàn, jǐ hào chūkǒu."
+                },
+                {
+                    itemsZh: "你想去「西門町」買東西",
+                    itemsPy: "Nǐ xiǎng qù Xīméndīng mǎi dōngxi",
+                    condZh: "你怕坐錯車，要問要不要換車。",
+                    condPy: "Nǐ pà zuòcuò chē, yào wèn yào bu yào huànchē.",
+                    goalZh: "問完路後說「謝謝你的幫忙」。",
+                    goalPy: "Wènwán lù hòu shuō xièxie nǐ de bāngmáng."
+                }
+            ]
+        },
+        convenience_store: {
+            topic: "超商換貨",
+            level: "A2 初級二",
+            vocab: "不好意思、買錯了、發票、換、牛奶、麵包、冰的、熱的",
+            patterns: [
+                { zh: "不好意思，我買錯了，可以換嗎？", py: "Bù hǎoyìsi, wǒ mǎicuò le, kěyǐ huàn ma?" },
+                { zh: "我有帶發票，我想換一瓶牛奶。", py: "Wǒ yǒu dài fāpiào, wǒ xiǎng huàn yì píng niúnǎi." }
+            ],
+            sellerName: "店員",
+            sellerPy: "Diànyuán kǎ",
+            buyerName: "顧客",
+            buyerPy: "Gùkè kǎ",
+            sellers: [
+                {
+                    itemsZh: "鮮奶 40 元、豆漿 25 元、麵包 35 元",
+                    itemsPy: "Xiānnǎi 40 yuán, dòujiāng 25 yuán, miànbāo 35 yuán",
+                    condZh: "一定要有「發票」才可以換東西。",
+                    condPy: "Yídìng yào yǒu fāpiào cái kěyǐ huàn dōngxi.",
+                    goalZh: "請客人拿出發票，幫他換貨。",
+                    goalPy: "Qǐng kèrén náchū fāpiào, bāng tā huànhuò."
+                },
+                {
+                    itemsZh: "熱咖啡 45 元、冰紅茶 25 元",
+                    itemsPy: "Rè kāfēi 45 yuán, bīng hóngchá 25 yuán",
+                    condZh: "換更貴的東西要多付差價。",
+                    condPy: "Huàn gèng guì de dōngxi yào duō fù chājià.",
+                    goalZh: "算清楚客人還要多付多少錢。",
+                    goalPy: "Suàn qīngchu kèrén hái yào duō fù duōshao qián."
+                }
+            ],
+            buyers: [
+                {
+                    itemsZh: "手上有 1 瓶豆漿（25 元）和發票",
+                    itemsPy: "Shǒushàng yǒu yì píng dòujiāng (25 yuán) hé fāpiào",
+                    condZh: "你想換成 1 瓶鮮奶（40 元）。",
+                    condPy: "Nǐ xiǎng huànchéng yì píng xiānnǎi (40 yuán).",
+                    goalZh: "問店員可不可以換、要補多少錢。",
+                    goalPy: "Wèn diànyuán kě bu kěyǐ huàn, yào bǔ duōshao qián."
+                },
+                {
+                    itemsZh: "手上有 1 杯冰紅茶（25 元）",
+                    itemsPy: "Shǒushàng yǒu yì bēi bīng hóngchá (25 yuán)",
+                    condZh: "天氣冷，你想換成熱咖啡（45 元）。",
+                    condPy: "Tiānqì lěng, nǐ xiǎng huànchéng rè kāfēi (45 yuán).",
+                    goalZh: "拿出發票跟店員換熱咖啡。",
+                    goalPy: "Náchū fāpiào gēn diànyuán huàn rè kāfēi."
+                }
+            ]
+        },
+        clinic: {
+            topic: "診所掛號",
+            level: "B1 中級一",
+            vocab: "掛號、健保卡、不舒服、頭痛、發燒、咳嗽、藥、飯後吃",
+            patterns: [
+                { zh: "你好，我要掛號，我頭痛、有點發燒。", py: "Nǐ hǎo, wǒ yào guàhào, wǒ tóutòng, yǒudiǎn fāshāo." },
+                { zh: "請問這個藥一天吃幾次？", py: "Qǐngwèn zhège yào yì tiān chī jǐ cì?" }
+            ],
+            sellerName: "護士／藥師",
+            sellerPy: "Hùshi / Yàoshī kǎ",
+            buyerName: "病人",
+            buyerPy: "Bìngrén kǎ",
+            sellers: [
+                {
+                    itemsZh: "掛號費 150 元（需要健保卡）",
+                    itemsPy: "Guàhàofèi 150 yuán (xūyào jiànbǎokǎ)",
+                    condZh: "沒有健保卡要付 300 元。",
+                    condPy: "Méiyǒu jiànbǎokǎ yào fù 300 yuán.",
+                    goalZh: "問病人哪裡不舒服、有沒有健保卡。",
+                    goalPy: "Wèn bìngrén nǎlǐ bù shūfu, yǒu méiyǒu jiànbǎokǎ."
+                },
+                {
+                    itemsZh: "感冒藥（一天三次，飯後吃）",
+                    itemsPy: "Gǎnmàoyào (yì tiān sān cì, fànhòu chī)",
+                    condZh: "吃完藥會想睡覺，要多喝水。",
+                    condPy: "Chīwán yào huì xiǎng shuìjiào, yào duō hē shuǐ.",
+                    goalZh: "告訴病人一天吃幾次、飯後吃。",
+                    goalPy: "Gàosu bìngrén yì tiān chī jǐ cì, fànhòu chī."
+                }
+            ],
+            buyers: [
+                {
+                    itemsZh: "你今天頭痛、喉嚨痛，也有一點發燒",
+                    itemsPy: "Nǐ jīntiān tóutòng, hóulóngtòng, yě yǒu yìdiǎn fāshāo",
+                    condZh: "你有帶健保卡和 200 元。",
+                    condPy: "Nǐ yǒu dài jiànbǎokǎ hé 200 yuán.",
+                    goalZh: "完成掛號並說出自己的症狀。",
+                    goalPy: "Wánchéng guàhào bìng shuōchū zìjǐ de zhèngzhuàng."
+                },
+                {
+                    itemsZh: "你已經看完醫生，現在要拿藥",
+                    itemsPy: "Nǐ yǐjīng kànwán yīshēng, xiànzài yào náyào",
+                    condZh: "你常忘記吃藥，要問清楚時間。",
+                    condPy: "Nǐ cháng wàngjì chīyào, yào wèn qīngchu shíjiān.",
+                    goalZh: "問清楚一天吃幾次、飯前還是飯後。",
+                    goalPy: "Wèn qīngchu yì tiān chī jǐ cì, fànqián háishi fànhòu."
+                }
+            ]
+        }
+    };
+
+    // =====================================================================
+    // 2. 應用程式狀態
+    // =====================================================================
+    var state = {
+        presetKey: "night_market",
+        withPinyin: true,
+        showHint: true,
+        filter: "all",
+        cards: []
+    };
+
+    function $(id) {
+        return document.getElementById(id);
+    }
+
+    function showToast(msg) {
+        var box = $("toastBox");
+        if (!box) return;
+        box.textContent = msg;
+        box.style.display = "block";
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(function() {
+            box.style.display = "none";
+        }, 3500);
+    }
+
+    // =====================================================================
+    // 3. 更新給老師看的「課堂活動辦法」（區塊一）
+    // =====================================================================
+    function updatePlaybook(topic, level, totalStudents, sellerCount, buyerCount, firstPatternZh) {
+        $("playbookTitle").textContent = "📋 給老師看的課堂活動辦法：" + topic;
+
+        var list = $("playbookList");
+        list.innerHTML =
+            '<li><strong>人數與角色分配：</strong>全班共 <strong>' + totalStudents + ' 人</strong>（程度：' + level + '）＝ ' +
+            '<span class="role-pill-inline pill-seller">老闆卡 ' + sellerCount + ' 人</span> ＋ ' +
+            '<span class="role-pill-inline pill-buyer">顧客卡 ' + buyerCount + ' 人</span>' +
+            '（平均每 1 位老闆配 ' + Math.max(1, Math.round(buyerCount / sellerCount)) + ' 位顧客輪流互動）。</li>' +
+            '<li><strong>活動前 2 分鐘準備：</strong>發下任務卡（每人 1 張，提醒特別條件不給別人看），確認黑板寫著目標句型「<strong>' + firstPatternZh + '</strong>」，計時 <strong>5 分鐘</strong>。</li>' +
+            '<li><strong>第一輪體驗流程：</strong>顧客拿著任務卡去找不同老闆問價、殺價並確認特別條件；達成任務後，請老闆在顧客卡右上角 <strong>□ 打勾</strong>。</li>' +
+            '<li><strong>第二輪輪換與教師驗收：</strong>時間到，老闆與顧客 <strong>交換卡片</strong> 再玩一輪（5 分鐘）；最後老師抽問 2 位學生：「<strong>你買到了什麼？花了多少錢？</strong>」</li>';
+    }
+
+    // =====================================================================
+    // 4. 生成極簡 4 行任務卡（區塊二）
+    // =====================================================================
+    function generateAll() {
+        var topic = ($("topicInput").value || "逛夜市買東西").trim();
+        var level = $("levelSelect").value;
+        var vocab = ($("vocabInput").value || "").trim();
+        var patternLines = ($("patternInput").value || "").split("\n").map(function(s) {
+            return s.trim();
+        }).filter(Boolean);
+
+        var totalStudents = parseInt($("studentCountInput").value, 10);
+        if (isNaN(totalStudents) || totalStudents < 4) totalStudents = 4;
+        if (totalStudents > 30) totalStudents = 30;
+        $("studentCountInput").value = totalStudents;
+        $("studentCountRange").value = totalStudents;
+
+        var sellerCount = Math.max(1, Math.round(totalStudents / 3));
+        var buyerCount = totalStudents - sellerCount;
+
+        var preset = PRESETS[state.presetKey] || PRESETS.night_market;
+        var isCustomTopic = topic !== preset.topic;
+        var vocabList = vocab.split(/[、,，\s]+/).filter(Boolean);
+
+        // 匹配開口句型與拼音
+        var hintZh1 = patternLines[0] || preset.patterns[0].zh;
+        var hintZh2 = patternLines[1] || patternLines[0] || preset.patterns[1].zh;
+        var hintPy1 = (preset.patterns[0] && preset.patterns[0].zh === hintZh1) ? preset.patterns[0].py : "";
+        var hintPy2 = (preset.patterns[1] && preset.patterns[1].zh === hintZh2) ? preset.patterns[1].py : "";
+
+        var generated = [];
+
+        // 生成老闆卡
+        for (var i = 0; i < sellerCount; i++) {
+            var sTpl = preset.sellers[i % preset.sellers.length];
+            var sItemsZh = isCustomTopic
+                ? (vocabList.slice(i * 2, i * 2 + 2).join(" 50 元、") + (vocabList.length ? " 80 元" : "咖啡 50 元、蛋糕 80 元"))
+                : sTpl.itemsZh;
+            var sItemsPy = isCustomTopic ? "" : sTpl.itemsPy;
+
+            var sCondZh = isCustomTopic ? "今天只有大份，不能便宜。" : sTpl.condZh;
+            var sCondPy = isCustomTopic ? "" : sTpl.condPy;
+
+            var sGoalZh = isCustomTopic ? "賣出 2 樣東西。" : sTpl.goalZh;
+            var sGoalPy = isCustomTopic ? "" : sTpl.goalPy;
+
+            generated.push({
+                type: "seller",
+                roleZh: preset.sellerName + "卡 #" + (i + 1),
+                rolePy: preset.sellerPy + " #" + (i + 1),
+                row1LabelZh: "【你賣什麼】",
+                row1LabelPy: "Nǐ mài shénme",
+                row1Zh: sItemsZh,
+                row1Py: sItemsPy,
+                row2LabelZh: "【特別條件】",
+                row2LabelPy: "Tèbié tiáojiàn",
+                row2Zh: sCondZh,
+                row2Py: sCondPy,
+                row3LabelZh: "【任務目標】",
+                row3LabelPy: "Rènwu mùbiāo",
+                row3Zh: sGoalZh,
+                row3Py: sGoalPy,
+                sayLabelZh: "【開口說】",
+                sayLabelPy: "Kāikǒu shuō",
+                sayZh: hintZh2,
+                sayPy: hintPy2
+            });
+        }
+
+        // 生成顧客卡
+        for (var j = 0; j < buyerCount; j++) {
+            var bTpl = preset.buyers[j % preset.buyers.length];
+            var bItemsZh = isCustomTopic
+                ? ("買 1 份" + (vocabList[j % Math.max(1, vocabList.length)] || "東西"))
+                : bTpl.itemsZh;
+            var bItemsPy = isCustomTopic ? "" : bTpl.itemsPy;
+
+            var bCondZh = isCustomTopic ? "只有 100 元，不要辣。" : bTpl.condZh;
+            var bCondPy = isCustomTopic ? "" : bTpl.condPy;
+
+            var bGoalZh = isCustomTopic ? "買齊東西，不能超過 100 元。" : bTpl.goalZh;
+            var bGoalPy = isCustomTopic ? "" : bTpl.goalPy;
+
+            generated.push({
+                type: "buyer",
+                roleZh: preset.buyerName + "卡 #" + (j + 1),
+                rolePy: preset.buyerPy + " #" + (j + 1),
+                row1LabelZh: "【你要買什麼】",
+                row1LabelPy: "Nǐ yào mǎi shénme",
+                row1Zh: bItemsZh,
+                row1Py: bItemsPy,
+                row2LabelZh: "【特別條件】",
+                row2LabelPy: "Tèbié tiáojiàn",
+                row2Zh: bCondZh,
+                row2Py: bCondPy,
+                row3LabelZh: "【任務目標】",
+                row3LabelPy: "Rènwu mùbiāo",
+                row3Zh: bGoalZh,
+                row3Py: bGoalPy,
+                sayLabelZh: "【開口說】",
+                sayLabelPy: "Kāikǒu shuō",
+                sayZh: hintZh1,
+                sayPy: hintPy1
+            });
+        }
+
+        state.cards = generated;
+        updatePlaybook(topic, level, totalStudents, sellerCount, buyerCount, hintZh1);
+
+        $("cardsSectionTitle").textContent = "🪪 學生用極簡任務卡（全班共 " + totalStudents + " 張・點擊文字可直接修改）";
+        $("filterAll").textContent = "全部 (" + totalStudents + ")";
+        $("filterSeller").textContent = preset.sellerName + "卡 (" + sellerCount + ")";
+        $("filterBuyer").textContent = preset.buyerName + "卡 (" + buyerCount + ")";
+
+        renderCards();
+    }
+
+    // =====================================================================
+    // 5. 渲染極簡 4 行任務卡網格
+    // =====================================================================
+    function renderCards() {
+        var grid = $("cardsGrid");
+        if (!grid) return;
+        grid.innerHTML = "";
+
+        var visibleCards = state.cards.filter(function(c) {
+            if (state.filter === "all") return true;
+            return c.type === state.filter;
+        });
+
+        visibleCards.forEach(function(c) {
+            var cardEl = document.createElement("article");
+            cardEl.className = "mini-card " + c.type;
+
+            var topPinyin = state.withPinyin ? '<div class="mc-pinyin">' + c.rolePy + '</div>' : '';
+
+            function buildRow(cls, labelZh, labelPy, textZh, textPy) {
+                var pyHtml = (state.withPinyin && textPy)
+                    ? '<div class="mc-pinyin">' + textPy + '</div>'
+                    : '';
+                var lblText = state.withPinyin ? (labelZh + ' ' + labelPy) : labelZh;
+                return '<div class="mc-row ' + cls + '">' +
+                    '<div class="mc-label">' + lblText + '</div>' +
+                    pyHtml +
+                    '<div class="mc-hanzi" contenteditable="true">' + textZh + '</div>' +
+                    '</div>';
+            }
+
+            var row4Html = state.showHint
+                ? buildRow("say", c.sayLabelZh, c.sayLabelPy, c.sayZh, c.sayPy)
+                : "";
+
+            cardEl.innerHTML =
+                '<div class="mc-top">' +
+                '<div>' + topPinyin + '<div class="mc-role-title">' + c.roleZh + '</div></div>' +
+                '<div class="mc-check-box">□ 完成打勾</div>' +
+                '</div>' +
+                '<div class="mc-body">' +
+                buildRow("items", c.row1LabelZh, c.row1LabelPy, c.row1Zh, c.row1Py) +
+                buildRow("cond", c.row2LabelZh, c.row2LabelPy, c.row2Zh, c.row2Py) +
+                buildRow("goal", c.row3LabelZh, c.row3LabelPy, c.row3Zh, c.row3Py) +
+                row4Html +
+                '</div>';
+
+            grid.appendChild(cardEl);
+        });
+    }
+
+    // =====================================================================
+    // 6. 複製與下載功能（離線 HTML 與 TXT）
+    // =====================================================================
+    function triggerDownload(filename, content, mimeType) {
+        try {
+            var blob = new Blob([content], { type: mimeType });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
+            showToast("⬇️ 已開始下載：" + filename);
+        } catch (e) {
+            showToast("⚠️ 瀏覽器限制自動下載，請使用列印另存 PDF。");
+        }
+    }
+
+    function downloadTxt() {
+        var topic = ($("topicInput").value || "課堂活動").trim();
+        var playItems = Array.from($("playbookList").querySelectorAll("li")).map(function(li, idx) {
+            return (idx + 1) + ". " + li.textContent;
+        });
+
+        var lines = [
+            "==================================================",
+            "【給老師看的課堂活動辦法】" + topic,
+            "==================================================",
+            playItems.join("\n"),
+            "\n==================================================",
+            "【學生用極簡任務卡（共 " + state.cards.length + " 張）】",
+            "=================================================="
+        ];
+
+        state.cards.forEach(function(c) {
+            lines.push("\n--- " + c.roleZh + (state.withPinyin ? " (" + c.rolePy + ")" : "") + " ---");
+            lines.push(c.row1LabelZh + " " + c.row1Zh + (state.withPinyin && c.row1Py ? " / " + c.row1Py : ""));
+            lines.push(c.row2LabelZh + " " + c.row2Zh + (state.withPinyin && c.row2Py ? " / " + c.row2Py : ""));
+            lines.push(c.row3LabelZh + " " + c.row3Zh + (state.withPinyin && c.row3Py ? " / " + c.row3Py : ""));
+            if (state.showHint) {
+                lines.push(c.sayLabelZh + " " + c.sayZh + (state.withPinyin && c.sayPy ? " / " + c.sayPy : ""));
+            }
+        });
+
+        triggerDownload("教師活動辦法與極簡任務卡_" + topic + ".txt", lines.join("\n"), "text/plain;charset=utf-8");
+    }
+
+    function downloadOfflineHtml() {
+        var topic = ($("topicInput").value || "課堂活動").trim();
+        var playHtml = $("playbookList").innerHTML;
+        var cardsHtml = $("cardsGrid").innerHTML;
+
+        var html =
+            '<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">' +
+            '<title>' + topic + ' - 教師活動辦法與極簡任務卡</title><style>' +
+            '*{box-sizing:border-box;}body{margin:0;background:#F2ECE1;color:#2C2520;font-family:"Noto Sans TC",sans-serif;padding:22px;font-size:17px;line-height:1.75;}' +
+            '.wrap{max-width:1280px;margin:0 auto;}.play{background:#FAF6EE;border:1.5px solid #D8CFC0;border-left:7px solid #3B695C;border-radius:16px;padding:18px 22px;margin-bottom:22px;}' +
+            '.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}' +
+            '.cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch;}@media(max-width:860px){.cards-grid{grid-template-columns:1fr;}}' +
+            '.mini-card{border-radius:18px;overflow:hidden;display:flex;flex-direction:column;}.seller{background:#E8F0ED;border:2px solid #9FB5AE;border-top:7px solid #3B695C;}.buyer{background:#F7ECE3;border:2px solid #D2A88C;border-top:7px solid #9E5633;}' +
+            '.mc-top{padding:12px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px dashed #C2B6A3;}.seller .mc-top{background:#DCE7E2;}.buyer .mc-top{background:#EFE0D3;}' +
+            '.mc-role-title{font-size:21px;font-weight:800;}.mc-check-box{font-size:15px;font-weight:800;background:#FAF6EE;border:1.5px solid #C2B6A3;padding:4px 10px;border-radius:8px;}' +
+            '.mc-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px;flex:1;}.mc-row{border-radius:11px;padding:11px 14px;}' +
+            '.seller .items{background:#F4F8F6;border:1.5px solid #9FB5AE;}.buyer .items{background:#FBF5F0;border:1.5px solid #D2A88C;}' +
+            '.cond{background:#F6E6E4;border:1.5px dashed #CFA09B;color:#6E2B25;}.goal{background:#FAF6EE;border:1.5px solid #C2B6A3;}.say{background:#E4EFEA;border:1.5px solid #9AB8AD;color:#23473D;margin-top:auto;}' +
+            '.mc-label{font-size:14px;font-weight:800;opacity:0.85;}.mc-hanzi{font-size:19px;font-weight:800;}.mc-pinyin{font-size:15px;font-weight:600;color:#3B695C;font-family:Arial,sans-serif;}' +
+            'button{background:#3B695C;color:#FAF6EE;border:none;padding:10px 16px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:15px;}' +
+            '@media print{body{padding:0;}button{display:none;}.mini-card{border:2px dashed #786B5E !important;break-inside:avoid;}}' +
+            '</style></head><body><div class="wrap"><div class="play"><div class="top-bar"><h2 style="margin:0;color:#3B695C;">📋 給老師看的課堂活動辦法：' + topic + '</h2><button onclick="window.print()">🖨️ 列印 A4 講義</button></div><ol>' + playHtml + '</ol></div><div class="cards-grid">' + cardsHtml + '</div></div></body></html>';
+
+        triggerDownload("極簡任務卡_" + topic + ".html", html, "text/html;charset=utf-8");
+    }
+
+    // =====================================================================
+    // 7. 事件綁定與初始化
+    // =====================================================================
+    function init() {
+        generateAll();
+
+        // 5 個主題範例膠囊
+        document.querySelectorAll(".pill-btn").forEach(function(btn) {
+            btn.addEventListener("click", function() {
+                document.querySelectorAll(".pill-btn").forEach(function(b) { b.classList.remove("active"); });
+                btn.classList.add("active");
+
+                var key = btn.getAttribute("data-preset");
+                var p = PRESETS[key];
+                if (!p) return;
+
+                state.presetKey = key;
+                $("topicInput").value = p.topic;
+                $("levelSelect").value = p.level;
+                $("vocabInput").value = p.vocab;
+                $("patternInput").value = p.patterns.map(function(x) { return x.zh; }).join("\n");
+
+                generateAll();
+                showToast("已切換主題：「" + p.topic + "」");
+            });
+        });
+
+        // 人數滑桿與數字框同步
+        $("studentCountRange").addEventListener("input", function() {
+            $("studentCountInput").value = $("studentCountRange").value;
+            generateAll();
+        });
+        $("studentCountInput").addEventListener("input", function() {
+            $("studentCountRange").value = $("studentCountInput").value;
+            generateAll();
+        });
+
+        // 有漢語拼音版 vs 無漢語拼音版 切換
+        $("modeWithPinyin").addEventListener("click", function() {
+            state.withPinyin = true;
+            $("modeWithPinyin").classList.add("active");
+            $("modeNoPinyin").classList.remove("active");
+            renderCards();
+            showToast("🔤 已切換為「有漢語拼音版」");
+        });
+        $("modeNoPinyin").addEventListener("click", function() {
+            state.withPinyin = false;
+            $("modeNoPinyin").classList.add("active");
+            $("modeWithPinyin").classList.remove("active");
+            renderCards();
+            showToast("🀄 已切換為「無漢語拼音版（純漢字）」");
+        });
+
+        // 顯示開口句型提示開關
+        $("showHintCheck").addEventListener("change", function() {
+            state.showHint = $("showHintCheck").checked;
+            renderCards();
+            showToast(state.showHint ? "💬 已顯示開口句型提示" : "🙈 已隱藏開口句型提示");
+        });
+
+        // 更新按鈕與輸入同步
+        $("btnGenerateAll").addEventListener("click", function() {
+            generateAll();
+            showToast("✨ 已更新活動辦法與全班極簡任務卡！");
+        });
+        $("levelSelect").addEventListener("change", generateAll);
+
+        // 篩選按鈕
+        document.querySelectorAll(".filter-btn").forEach(function(btn) {
+            btn.addEventListener("click", function() {
+                document.querySelectorAll(".filter-btn").forEach(function(b) { b.classList.remove("active"); });
+                btn.classList.add("active");
+                state.filter = btn.getAttribute("data-filter");
+                renderCards();
+            });
+        });
+
+        // 複製與列印按鈕
+        $("btnCopyPlaybook").addEventListener("click", function() {
+            var title = $("playbookTitle").textContent;
+            var items = Array.from($("playbookList").querySelectorAll("li")).map(function(li, i) {
+                return (i + 1) + ". " + li.textContent;
+            }).join("\n");
+            var ta = document.createElement("textarea");
+            ta.value = title + "\n" + items;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast("📋 已複製給老師看的活動辦法！");
+        });
+
+        $("btnPrintAll").addEventListener("click", function() {
+            window.print();
+        });
+        $("btnTopDownloadHtml").addEventListener("click", downloadOfflineHtml);
+        $("btnTopDownloadTxt").addEventListener("click", downloadTxt);
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+    } else {
+        init();
+    }
+})();
+</script>
+</body>
+</html>

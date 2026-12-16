@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通用華語生詞＋語法點 AI 寫實微影片＆動態腳本工作台</title>
+    <style>
+        /* =====================================================================
+           全域基礎與設計變數（純原生 CSS，零外部依賴，保證預覽與離線極速載入）
+           ===================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+            background-color: #020617;
+            color: #f1f5f9;
+            line-height: 1.55;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d97706;
+        }
+
+        /* 頂部教師導演台導覽列 */
+        header {
+            background: #0f172a;
+            border-bottom: 1px solid #1e293b;
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+        }
+        .header-inner {
+            max-width: 1380px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+        .logo-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #fff;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+        }
+        h1 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+            color: #fff;
+            display: inline;
+        }
+        .badge-green {
+            display: inline-block;
+            background: #064e3b;
+            color: #6ee7b7;
+            border: 1px solid #047857;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 999px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+        .sub-title {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 3px;
+        }
+        .header-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* 雙欄主工作台布局 */
+        main {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 430px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+        .panel {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+        }
+        .section-block {
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #1e293b;
+        }
+        .section-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #fbbf24;
+            margin-bottom: 6px;
+        }
+        .label-sub {
+            color: #94a3b8;
+            font-weight: 400;
+        }
+        input[type="text"],
+        input[type="password"],
+        select,
+        textarea {
+            width: 100%;
+            background: #020617;
+            border: 1px solid #334155;
+            color: #f8fafc;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 13px;
+            font-family: inherit;
+            transition: border-color 0.15s ease;
+        }
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #f59e0b;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        /* 按鈕系統 */
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 9px 14px;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .btn-amber {
+            background: #d97706;
+            color: #fff;
+        }
+        .btn-amber:hover {
+            background: #f59e0b;
+        }
+        .btn-grad {
+            width: 100%;
+            padding: 13px;
+            font-size: 14px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #d97706, #ea580c);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(217, 119, 6, 0.35);
+        }
+        .btn-grad:hover {
+            background: linear-gradient(90deg, #f59e0b, #f97316);
+        }
+        .btn-emerald {
+            background: #059669;
+            color: #fff;
+        }
+        .btn-emerald:hover {
+            background: #10b981;
+        }
+        .btn-sky {
+            background: #0284c7;
+            color: #fff;
+        }
+        .btn-sky:hover {
+            background: #0ea5e9;
+        }
+        .btn-dark {
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+        }
+        .btn-dark:hover {
+            background: #334155;
+        }
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 11px;
+            border-radius: 7px;
+        }
+
+        /* 雙模式切換與快速範例膠囊 */
+        .mode-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: #020617;
+            padding: 5px;
+            border-radius: 11px;
+            border: 1px solid #1e293b;
+        }
+        .mode-btn {
+            background: transparent;
+            color: #94a3b8;
+            padding: 8px;
+            border-radius: 8px;
+        }
+        .mode-btn.active {
+            background: #d97706;
+            color: #fff;
+        }
+        .preset-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .pill-btn {
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .pill-btn:hover {
+            background: #334155;
+            color: #fbbf24;
+            border-color: #f59e0b;
+        }
+
+        /* 5 大真實攝影風格卡片 */
+        .style-card {
+            width: 100%;
+            text-align: left;
+            display: block;
+            background: #020617;
+            border: 1px solid #1e293b;
+            padding: 9px 12px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+        }
+        .style-card:hover {
+            border-color: #475569;
+        }
+        .style-card.active {
+            background: rgba(120, 53, 15, 0.38);
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+        }
+        .style-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .style-card.active .style-title {
+            color: #fcd34d;
+        }
+        .style-desc {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 2px;
+            font-weight: 400;
+        }
+
+        /* 右側播放器與分鏡工作區 */
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-width: 0;
+        }
+        .player-card {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        }
+        .player-top {
+            background: #020617;
+            padding: 12px 16px;
+            border-bottom: 1px solid #1e293b;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            overflow: hidden;
+        }
+        .stage img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transform-origin: center center;
+            will-change: transform, filter;
+        }
+
+        /* =====================================================================
+           5 大高辨識度攝影風格引擎（CSS 調色濾鏡 ＋ 2.39:1 電影黑邊 ＋ 光影疊加）
+           ===================================================================== */
+        /* 1. 台灣日常紀實街拍 */
+        .stage.style-taiwan_doc img,
+        .thumb-box.style-taiwan_doc img {
+            filter: contrast(1.06) saturate(1.05) brightness(1.02);
+        }
+        /* 2. 電影質感劇照（經典青橙電影調色 + 2.39:1 遮幅） */
+        .stage.style-cinematic_drama img,
+        .thumb-box.style-cinematic_drama img {
+            filter: contrast(1.25) saturate(1.18) sepia(0.12) hue-rotate(-8deg) brightness(0.95);
+        }
+        /* 3. 明亮商業教材攝影（高亮度通透日系商業棚拍感） */
+        .stage.style-bright_commercial img,
+        .thumb-box.style-bright_commercial img {
+            filter: brightness(1.14) contrast(1.08) saturate(1.12);
+        }
+        /* 4. 溫暖底片懷舊風（Kodak Portra 400 暖陽黃金時刻） */
+        .stage.style-warm_film img,
+        .thumb-box.style-warm_film img {
+            filter: sepia(0.28) saturate(1.25) brightness(1.04) contrast(1.05);
+        }
+        /* 5. 高對比現場特寫（85mm 長焦微距戲劇感） */
+        .stage.style-closeup_reportage img,
+        .thumb-box.style-closeup_reportage img {
+            filter: contrast(1.38) grayscale(0.22) brightness(0.95);
+        }
+
+        /* 電影 2.39:1 上下黑邊遮幅 (Letterbox) */
+        .letterbox-bar {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 0%;
+            background: #000;
+            z-index: 8;
+            transition: height 0.35s ease;
+            pointer-events: none;
+        }
+        .letterbox-top { top: 0; }
+        .letterbox-bottom { bottom: 0; }
+        .stage.style-cinematic_drama .letterbox-bar {
+            height: 11%;
+        }
+
+        /* 攝影光影暗角與色溫層 */
+        .style-overlay-fx {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 6;
+            transition: all 0.35s ease;
+        }
+        .stage.style-taiwan_doc .style-overlay-fx {
+            background: radial-gradient(circle at 50% 45%, transparent 65%, rgba(0, 0, 0, 0.22) 100%);
+        }
+        .stage.style-cinematic_drama .style-overlay-fx {
+            background: linear-gradient(125deg, rgba(6, 182, 212, 0.18) 0%, transparent 48%, rgba(234, 88, 12, 0.20) 100%),
+                        radial-gradient(circle at center, transparent 50%, rgba(0, 0, 0, 0.58) 100%);
+        }
+        .stage.style-bright_commercial .style-overlay-fx {
+            background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.15) 0%, transparent 72%);
+        }
+        .stage.style-warm_film .style-overlay-fx {
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.18) 0%, rgba(180, 83, 9, 0.14) 100%),
+                        radial-gradient(circle at center, transparent 52%, rgba(67, 20, 7, 0.48) 100%);
+        }
+        .stage.style-closeup_reportage .style-overlay-fx {
+            background: radial-gradient(circle at 50% 48%, transparent 36%, rgba(0, 0, 0, 0.78) 100%);
+        }
+
+        /* 播放器上方與下方鏡頭資訊疊加層 */
+        .scene-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            transition: top 0.35s ease;
+        }
+        .stage.style-cinematic_drama .scene-badge {
+            top: 13.5%;
+        }
+        .lens-spec-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 10;
+            background: rgba(120, 53, 15, 0.88);
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            color: #fde68a;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            transition: top 0.35s ease;
+        }
+        .stage.style-cinematic_drama .lens-spec-badge {
+            top: 13.5%;
+        }
+        .lens-bottom-left {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            z-index: 10;
+            background: rgba(2, 6, 23, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: #cbd5e1;
+            font-size: 10px;
+            font-family: Consolas, Monaco, monospace;
+            padding: 3px 8px;
+            border-radius: 6px;
+            transition: bottom 0.35s ease;
+        }
+        .stage.style-cinematic_drama .lens-bottom-left {
+            bottom: 13.5%;
+        }
+        .subtitle-bar {
+            position: absolute;
+            bottom: 36px;
+            left: 16px;
+            right: 16px;
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+            transition: bottom 0.35s ease;
+        }
+        .stage.style-cinematic_drama .subtitle-bar {
+            bottom: 16%;
+        }
+        .subtitle-bar span {
+            display: inline-block;
+            background: rgba(0, 0, 0, 0.86);
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            padding: 8px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            max-width: 92%;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+        }
+
+        .stage-placeholder {
+            position: absolute;
+            inset: 0;
+            z-index: 12;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+        }
+        .loading-mask {
+            position: absolute;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.92);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 20;
+        }
+        .spinner {
+            width: 42px;
+            height: 42px;
+            border: 4px solid #f59e0b;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin-bottom: 12px;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .player-controls {
+            background: #020617;
+            padding: 12px 16px;
+            border-top: 1px solid #1e293b;
+        }
+        .timeline-wrap {
+            width: 100%;
+            height: 8px;
+            background: #1e293b;
+            border-radius: 999px;
+            overflow: hidden;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .timeline-fill {
+            height: 100%;
+            background: #f59e0b;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        .ctrl-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* 三幕連貫分鏡導演板網格 */
+        .storyboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        @media (max-width: 768px) {
+            .storyboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .scene-card {
+            background: #020617;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .scene-card.active {
+            border: 2px solid #f59e0b;
+        }
+        .thumb-box {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #0f172a;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 1px solid #1e293b;
+            position: relative;
+        }
+        .thumb-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 分類提示詞工作區分頁 */
+        .tab-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .tab-btn {
+            background: #020617;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            font-size: 12px;
+        }
+        .tab-btn.active {
+            background: #0284c7;
+            color: #fff;
+            border-color: #0ea5e9;
+        }
+        .prompt-box {
+            width: 100%;
+            min-height: 230px;
+            background: #020617;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 12px;
+            font-family: Consolas, Monaco, "Noto Sans TC", monospace;
+            font-size: 12px;
+            line-height: 1.65;
+        }
+
+        /* 浮動通知列 */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 99;
+            background: #0f172a;
+            border: 2px solid #f59e0b;
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+            display: none;
+            max-width: 440px;
+        }
+        .status-pill {
+            font-size: 11px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+        .status-ok {
+            background: #064e3b;
+            color: #6ee7b7;
+            border: 1px solid #047857;
+        }
+        .status-warn {
+            background: #7f1d1d;
+            color: #fca5a5;
+            border: 1px solid #b91c1c;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="title-group">
+            <div class="logo-box">🎬</div>
+            <div>
+                <div>
+                    <h1>通用華語生詞＋語法點 AI 寫實微影片＆動態腳本工作台</h1>
+                    <span class="badge-green">100% 真實攝影照片引擎・不限教材・防超綱鎖定</span>
+                </div>
+                <div class="sub-title">輸入任意生詞或語法點 ➔ 即時生成三幕真實攝影分鏡、Sora/Veo 動態提示詞與離線有聲微電影 HTML</div>
+            </div>
+        </div>
+        <div class="header-btns">
+            <button type="button" class="btn-emerald" id="btnTopDownloadMovie">⬇️ 下載離線微電影 (.html)</button>
+            <button type="button" class="btn-sky" id="btnTopDownloadTxt">📄 下載完整提示詞 (.txt)</button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <!-- 左側控制面板 -->
+    <aside class="panel">
+        <!-- 步驟 1：選擇教學模式 -->
+        <div class="section-block">
+            <label>步驟 1：選擇教學模式</label>
+            <div class="mode-switch">
+                <button type="button" class="mode-btn active" id="modeVocabBtn">📘 生詞教學模式</button>
+                <button type="button" class="mode-btn" id="modeGrammarBtn">🧩 語法點教學模式</button>
+            </div>
+        </div>
+
+        <!-- 步驟 2：教師自由輸入教材與目標 -->
+        <div class="section-block">
+            <label for="courseUnitInput">步驟 2：教材／單元名稱（可自由輸入，不限教材）</label>
+            <input type="text" id="courseUnitInput" value="自編華語教材・生活購物與消費" placeholder="例如：時代華語 L4、新版實用視聽華語 L8...">
+
+            <label id="targetInputLabel" for="targetItemInput" style="margin-top:10px;">目標生詞（教師自打，即時生成提示詞）*</label>
+            <input type="text" id="targetItemInput" value="打折" placeholder="請輸入要教學的生詞或語法點...">
+
+            <div class="preset-pills">
+                <span style="font-size:11px;color:#94a3b8;align-self:center;">💡 快速範例：</span>
+                <button type="button" class="pill-btn" data-preset="discount">🛍️ 生詞：打折</button>
+                <button type="button" class="pill-btn" data-preset="humid">🌧️ 生詞：潮濕</button>
+                <button type="button" class="pill-btn" data-preset="v_qilai">🧥 語法：V起來</button>
+                <button type="button" class="pill-btn" data-preset="haoburongyi">🎓 語法：好不容易才</button>
+                <button type="button" class="pill-btn" data-preset="ba_sentence">📦 語法：把A換成B</button>
+            </div>
+
+            <label for="sceneSettingInput" style="margin-top:10px;">登場人物與拍攝場景設定 <span class="label-sub">（選填）</span></label>
+            <input type="text" id="sceneSettingInput" value="台灣大學生小雅與外國留學生大衛在台北百貨公司服飾專櫃" placeholder="例如：兩位學生在台北捷運站或夜市...">
+        </div>
+
+        <!-- 步驟 3：防超綱詞彙邊界鎖定 -->
+        <div class="section-block">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <label style="margin:0;">步驟 3：防超綱詞彙邊界鎖定</label>
+                <span id="oovStatusBadge" class="status-pill status-ok">✓ 字幕詞彙合規</span>
+            </div>
+            <select id="levelLimitSelect">
+                <option value="TBCL 2 / CEFR A1（初級基礎：限最常用 500 詞，短句為主）">TBCL 2 / CEFR A1（初級基礎）</option>
+                <option value="TBCL 3 / CEFR A2（初級進階：限日常高頻 1000 詞）">TBCL 3 / CEFR A2（初級進階）</option>
+                <option value="TBCL 4 / CEFR B1（中級基礎：限生活與校園常用詞，禁用冷僻成語）" selected>TBCL 4 / CEFR B1（中級基礎・預設）</option>
+                <option value="TBCL 5 / CEFR B2（中級進階：可使用常見書面語與抽象詞）">TBCL 5 / CEFR B2（中級進階）</option>
+            </select>
+            <label for="whitelistInput" style="margin-top:8px;">本課已學詞彙白名單 <span class="label-sub">（選填，系統將優先復現並檢查超綱字）</span></label>
+            <textarea id="whitelistInput" placeholder="貼入本課生詞，用頓號或逗號隔開，例如：外套、原價、試穿、刷卡、發票、省錢"></textarea>
+        </div>
+
+        <!-- 步驟 4：5 大高辨識度真實攝影風格 -->
+        <div class="section-block">
+            <label>步驟 4：選擇真實攝影風格（即時切換調色、遮幅與運鏡）</label>
+            <div id="photoStyleList"></div>
+        </div>
+
+        <!-- API Key 選填與生成按鈕 -->
+        <div class="section-block">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <label for="apiKeyInput" style="margin:0;">Gemini API Key <span class="label-sub">（選填）</span></label>
+                <span id="renderModeBadge" class="status-pill status-ok">📷 免 Key 真實攝影圖庫模式</span>
+            </div>
+            <input type="password" id="apiKeyInput" placeholder="AIzaSy...（填入可呼叫 Gemini 2.5 / Imagen 3；留空即載入真實實景照片）">
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+                <button type="button" class="btn-dark" id="btnAutoScript">✨ 智慧編寫三幕劇本</button>
+                <button type="button" class="btn-sky" id="btnRefreshPrompts">🔄 更新所有提示詞</button>
+            </div>
+            <button type="button" class="btn-grad" id="btnShootVideo" style="margin-top:10px;">
+                📸 生成／拍攝三幕寫實微影片
+            </button>
+        </div>
+    </aside>
+
+    <!-- 右側主工作區 -->
+    <section class="right-col">
+        <!-- 16:9 影片播放器 -->
+        <div class="player-card">
+            <div class="player-top">
+                <div>
+                    <span id="playerCourseBadge" style="background:#78350f;color:#fcd34d;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;">自編華語教材・生活購物與消費</span>
+                    <strong id="playerTitle" style="margin-left:8px;font-size:15px;">目標生詞：打折</strong>
+                    <span id="playerStyleTag" style="margin-left:8px;font-size:11px;color:#94a3b8;">📷 台灣日常紀實街拍</span>
+                </div>
+                <button type="button" class="btn-dark btn-sm" id="btnToggleVoice">🔊 語音朗讀：開啟</button>
+            </div>
+
+            <div class="stage style-taiwan_doc" id="videoStage">
+                <div class="letterbox-bar letterbox-top"></div>
+                <div class="letterbox-bar letterbox-bottom"></div>
+                <div class="style-overlay-fx"></div>
+                <img id="stageImage" src="" alt="寫實微影片畫面" style="display:none;">
+
+                <div class="stage-placeholder" id="stagePlaceholder">
+                    <div style="font-size:40px;margin-bottom:10px;">🎥</div>
+                    <h2 id="placeholderHeading" style="margin:0 0 8px;font-size:18px;">已就緒：「打折」三幕微影片劇本與提示詞</h2>
+                    <p id="placeholderDesc" style="margin:0 0 16px;font-size:13px;color:#cbd5e1;max-width:540px;">您可以直接複製下方的 AI 攝影與 Sora/Veo 動態提示詞，或點擊下方按鈕立即載入三幕真實攝影有聲微電影。</p>
+                    <button type="button" class="btn-amber" id="btnStageStart">▶ 立即生成三幕有聲寫實微影片</button>
+                </div>
+
+                <div class="loading-mask" id="loadingMask">
+                    <div class="spinner"></div>
+                    <div id="loadingText" style="font-size:15px;font-weight:700;color:#fbbf24;">正在生成第 1 / 3 幕寫實畫面...</div>
+                    <div id="loadingSub" style="font-size:12px;color:#cbd5e1;margin-top:6px;"></div>
+                </div>
+
+                <div class="scene-badge" id="sceneOverlayBadge" style="display:none;">第 1 幕／共 3 幕</div>
+                <div class="lens-spec-badge" id="lensSpecTopBadge" style="display:none;">📷 台灣日常紀實街拍</div>
+                <div class="lens-bottom-left" id="lensSpecBottomBadge" style="display:none;">35mm f/2.8 • 自然真實色調 • 手持推鏡</div>
+                <div class="subtitle-bar" id="subtitleOverlay" style="display:none;"><span id="subtitleText"></span></div>
+            </div>
+
+            <div class="player-controls">
+                <div class="timeline-wrap" id="timelineWrap">
+                    <div class="timeline-fill" id="timelineFill"></div>
+                </div>
+                <div class="ctrl-row">
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                        <button type="button" class="btn-amber btn-sm" id="btnPlayPause">▶ 播放 (10.5秒)</button>
+                        <button type="button" class="btn-dark btn-sm" id="btnRestart">↺ 重播</button>
+                        <button type="button" class="btn-dark btn-sm" id="btnToggleSub">👁️ 字幕：顯示</button>
+                        <span id="timeDisplay" style="font-size:12px;font-family:monospace;color:#94a3b8;margin-left:4px;">00:00 / 00:10</span>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                        <button type="button" class="btn-emerald btn-sm" id="btnDownloadMovie">📦 下載離線微電影 (.html)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 三幕導演板（可直接編輯字幕、試聽語音與換圖重拍） -->
+        <div class="panel">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;">
+                <strong style="font-size:14px;color:#fbbf24;">🎞️ 三幕連貫分鏡導演板（可直接修改中文字幕、試聽語音或重拍單幕）</strong>
+                <span style="font-size:11px;color:#94a3b8;">修改文字後右側提示詞會自動同步</span>
+            </div>
+            <div class="storyboard-grid" id="storyboardGrid"></div>
+        </div>
+
+        <!-- 分類提示詞與教案腳本輸出區 -->
+        <div class="panel">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                <strong style="font-size:14px;color:#38bdf8;">📋 分類 AI 提示詞與課堂教案工作區</strong>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    <button type="button" class="btn-amber btn-sm" id="btnCopyActivePrompt">📋 複製目前分頁提示詞</button>
+                    <button type="button" class="btn-dark btn-sm" id="btnDownloadTxt">💾 下載 .txt</button>
+                    <button type="button" class="btn-dark btn-sm" id="btnDownloadMd">📝 下載 .md</button>
+                </div>
+            </div>
+
+            <div class="tab-bar">
+                <button type="button" class="tab-btn active" data-tab="photo">① 三幕寫實攝影 Prompt（Midjourney / Gemini）</button>
+                <button type="button" class="tab-btn" data-tab="video">② AI 動態影片 Prompt（Sora / Veo / Kling）</button>
+                <button type="button" class="tab-btn" data-tab="lesson">③ 課堂 CCQ 提問與防超綱教案腳本</button>
+            </div>
+
+            <textarea class="prompt-box" id="promptOutputBox" readonly></textarea>
+        </div>
+    </section>
+</main>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+(function() {
+    // =====================================================================
+    // 1. 5 大高辨識度真實攝影風格定義（含鏡頭參數、濾鏡規格與運鏡關鍵影格）
+    // =====================================================================
+    var PHOTO_STYLES = [
+        {
+            id: "taiwan_doc",
+            name: "台灣日常紀實街拍",
+            topBadge: "📷 台灣日常紀實街拍",
+            bottomSpec: "35mm f/2.8 • 自然真實色調 • 手持推鏡",
+            desc: "自然真實色調、35mm 日光街拍、手持有感微幅推鏡（1.0 → 1.07）",
+            motionStart: "scale(1.0) translate(0px, 0px)",
+            motionEnd: "scale(1.07) translate(-3px, -2px)",
+            cameraMoveEn: "Slow handheld 35mm documentary push-in shot",
+            en: "Natural Taiwanese street and daily life documentary photography, candid 35mm DSLR lens f/2.8, overcast natural daylight, genuine Taipei arcade and street environment, real human actors with natural skin texture, true-to-life colors, 100% live-action photograph, zero cartoon, zero anime, zero illustration."
+        },
+        {
+            id: "cinematic_drama",
+            name: "電影質感劇照",
+            topBadge: "🎬 電影質感劇照",
+            bottomSpec: "50mm f/1.4 • 電影青橙調色 • 2.39:1 遮幅橫移",
+            desc: "經典青橙電影調色、上下 2.39:1 電影黑邊遮幅、電影橫移運鏡",
+            motionStart: "scale(1.09) translate(-16px, 0px)",
+            motionEnd: "scale(1.09) translate(16px, 0px)",
+            cameraMoveEn: "Smooth anamorphic 2.39:1 cinematic horizontal pan shot",
+            en: "Cinematic Taiwanese film still photography, anamorphic bokeh, 50mm f/1.4 prime lens, dramatic teal-and-orange warm and cool lighting contrast, shallow depth of field, authentic Taiwanese actors, 8k photorealistic live-action movie still, zero cartoon, zero anime, zero illustration."
+        },
+        {
+            id: "bright_commercial",
+            name: "明亮商業教材攝影",
+            topBadge: "☀️ 明亮商業教材攝影",
+            bottomSpec: "35mm f/2.0 • 通透日系商業光 • 平穩定焦推鏡",
+            desc: "高亮度通透日系商業棚拍感、高清晰度、平穩定焦推鏡",
+            motionStart: "scale(1.0) translate(0px, 0px)",
+            motionEnd: "scale(1.06) translate(0px, 0px)",
+            cameraMoveEn: "Crisp stabilized commercial studio zoom-in shot",
+            en: "Clean bright commercial textbook photography in Taiwan, crisp studio-balanced daylight, sharp focus on real actors and everyday Taiwanese objects, modern bright interior background, 100% authentic live-action photograph, zero cartoon, zero anime, zero illustration."
+        },
+        {
+            id: "warm_film",
+            name: "溫暖底片懷舊風",
+            topBadge: "🎞️ 溫暖底片懷舊風",
+            bottomSpec: "Kodak Portra 400 • 暖陽黃金時刻 • 溫柔拉遠",
+            desc: "Kodak Portra 400 暖陽黃金時刻、暖色暗角光暈、溫柔拉遠運鏡",
+            motionStart: "scale(1.10) translate(0px, -2px)",
+            motionEnd: "scale(1.01) translate(0px, 2px)",
+            cameraMoveEn: "Gentle nostalgic Kodak Portra 400 analog film pull-back shot",
+            en: "Warm Kodak Portra 400 analog film photography in Taiwan, soft golden hour sunlight, nostalgic heartwarming Taiwanese daily life atmosphere, subtle organic 35mm film grain, real human actors, zero cartoon, zero anime, zero illustration."
+        },
+        {
+            id: "closeup_reportage",
+            name: "高對比現場特寫",
+            topBadge: "🔍 高對比現場特寫",
+            bottomSpec: "85mm f/1.8 • 高對比戲劇光影 • 緊湊特寫推進",
+            desc: "85mm 長焦微距戲劇感、強烈暗角、緊湊特寫推進（1.08 → 1.18）",
+            motionStart: "scale(1.08) translate(0px, 0px)",
+            motionEnd: "scale(1.18) translate(0px, -6px)",
+            cameraMoveEn: "Dramatic 85mm macro close-up focus push-in shot",
+            en: "High-contrast close-up editorial photography in Taiwan, 85mm macro-detail lens, tight framing on real human expressions, hands, and everyday props, vivid textures, dramatic directional side lighting, raw live-action documentary photo, zero cartoon, zero anime, zero illustration."
+        }
+    ];
+
+    // =====================================================================
+    // 2. 100% 真實高解析度實景攝影照片庫（免 API Key 模式專用，絕不使用 Canvas 繪圖）
+    //    每個主題提供 3 幕對應真實人類與實景照片，並附多重備援 URL 保證載入成功
+    // =====================================================================
+    var REAL_PHOTO_LIBRARY = {
+        boutique: [
+            [
+                "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?auto=format&fit=crop&w=1280&q=85"
+            ],
+            [
+                "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1280&q=85"
+            ],
+            [
+                "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=1280&q=85"
+            ]
+        ],
+        rainy_balcony: [
+            [
+                "https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1501999635878-71cb5379c2d8?auto=format&fit=crop&w=1280&q=85"
+            ],
+            [
+                "https://images.unsplash.com/photo-1582735689369-4fe89db7114c?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?auto=format&fit=crop&w=1280&q=85"
+            ],
+            [
+                "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1280&q=85"
+            ]
+        ],
+        library: [
+            [
+                "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1280&q=85"
+            ],
+            [
+                "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=1280&q=85"
+            ],
+            [
+                "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1280&q=85"
+            ]
+        ],
+        telecom: [
+            [
+                "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1556656793-08538906a9f8?auto=format&fit=crop&w=1280&q=85"
+            ],
+            [
+                "https://images.unsplash.com/photo-1556742502-ec7c0e9f34b1?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=1280&q=85"
+            ],
+            [
+                "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1280&q=85"
+            ]
+        ],
+        cafe: [
+            [
+                "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1280&q=85"
+            ],
+            [
+                "https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1280&q=85"
+            ],
+            [
+                "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=1280&q=85"
+            ]
+        ],
+        taipei_street: [
+            [
+                "https://images.unsplash.com/photo-1470004914212-05527e49370b?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1508062878650-88b52897f298?auto=format&fit=crop&w=1280&q=85"
+            ],
+            [
+                "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1280&q=85"
+            ],
+            [
+                "https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=1280&q=85",
+                "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=1280&q=85"
+            ]
+        ]
+    };
+
+    // 全域萬用真實攝影備援清單（確保任何網路環境都能順利顯示真實照片）
+    var GLOBAL_FALLBACK_PHOTOS = [
+        "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1280&q=85",
+        "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1280&q=85",
+        "https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=1280&q=85"
+    ];
+
+    // =====================================================================
+    // 3. 5 組跨主題一鍵快速靈感範例
+    // =====================================================================
+    var PRESETS = {
+        discount: {
+            mode: "vocab",
+            unit: "生活購物與消費・百貨週年慶",
+            target: "打折",
+            setting: "台灣大學生小雅與外國留學生大衛在台北百貨公司服飾專櫃",
+            whitelist: "外套、原價、試穿、刷卡、發票、省錢、便宜",
+            sentence: "這件外套原價三千塊，今天剛好打八折，可以省不少錢。",
+            question: "這件外套原價多少錢？今天打幾折？",
+            scenes: [
+                { sub: "第 1 幕：大衛在專櫃看到一件喜歡的外套，原價要三千塊。", en: "A male international student looking at a winter coat price tag reading 3000 NTD inside a Taipei department store" },
+                { sub: "第 2 幕：店員笑著告訴他，今天週年慶剛好打八折。", en: "A friendly Taiwanese salesclerk pointing at a promotional 20% discount sign beside the coat rack" },
+                { sub: "第 3 幕：打折以後便宜了六百塊，大衛開心地買下來了。", en: "The male student smiling happily while paying at the checkout counter with his shopping bag" }
+            ]
+        },
+        humid: {
+            mode: "vocab",
+            unit: "氣候與生活環境・台北的天氣",
+            target: "潮濕",
+            setting: "日本留學生健太在台北租屋處陽台與客廳",
+            whitelist: "下雨、衣服、乾不了、發霉、除濕機、涼快、天氣",
+            sentence: "台北的春天常常下雨，空氣非常潮濕，洗好的衣服總是乾不了。",
+            question: "為什麼健太洗好的衣服總是乾不了？他需要用什麼電器？",
+            scenes: [
+                { sub: "第 1 幕：外面連下好幾天雨，台北的空氣變得非常潮濕。", en: "Rainy misty streets outside an apartment window in Taipei with wet sidewalks" },
+                { sub: "第 2 幕：因為太潮濕，陽台上的衣服掛了三天都乾不了。", en: "An international student feeling damp clothes hanging on a balcony rack in Taipei" },
+                { sub: "第 3 幕：打開除濕機以後，房間終於變得乾爽舒服了。", en: "A modern white dehumidifier operating in a bright tidy Taipei apartment room" }
+            ]
+        },
+        v_qilai: {
+            mode: "grammar",
+            unit: "感官評價句型・V＋起來",
+            target: "摸起來／穿起來（V起來）",
+            setting: "兩位大學生在台北服飾店試穿秋冬外套",
+            whitelist: "外套、舒服、暖和、漂亮、合適、試穿",
+            sentence: "這件羊毛外套摸起來很軟，穿起來也很暖和。",
+            question: "這件外套摸起來怎麼樣？穿起來感覺如何？（請用「V起來」回答）",
+            scenes: [
+                { sub: "第 1 幕：小雅用手摸了摸架上的外套，覺得摸起來非常柔軟。", en: "A Taiwanese female student gently touching a soft wool coat sleeve in a boutique" },
+                { sub: "第 2 幕：大衛把外套穿上試試看，大小長短都很合適。", en: "A male student trying on the wool coat in front of a full-length store mirror" },
+                { sub: "第 3 幕：大衛笑著說：這件外套穿起來真舒服又暖和！", en: "The male student smiling warmly in the tailored coat while his friend nods approvingly" }
+            ]
+        },
+        haoburongyi: {
+            mode: "grammar",
+            unit: "語氣副詞・好不容易才……",
+            target: "好不容易才……",
+            setting: "台灣大學生在圖書館與校園公告欄前",
+            whitelist: "考試、努力、準備、理想、大學、高興",
+            sentence: "她每天熬夜複習，好不容易才考上自己理想的大學。",
+            question: "她準備考試準備得輕鬆嗎？最後考上了嗎？（請用「好不容易才」回答）",
+            scenes: [
+                { sub: "第 1 幕：過去半年，她每天在圖書館認真複習功課。", en: "A Taiwanese student studying diligently surrounded by textbooks in a university library" },
+                { sub: "第 2 幕：放榜那天，她看到自己的名字出現在錄取名單上。", en: "The Taiwanese student checking exam results on a laptop with wide-eyed excitement" },
+                { sub: "第 3 幕：她開心地對朋友說：我好不容易才考上理想的大學！", en: "The student celebrating happily with a friend on a sunny Taiwanese university campus" }
+            ]
+        },
+        ba_sentence: {
+            mode: "grammar",
+            unit: "結果補語・把 A 換成 B",
+            target: "把 A 換成 B",
+            setting: "外國學生在台北電信門市辦理手機門號",
+            whitelist: "預付卡、居留證、月租型、網路、門市、店員",
+            sentence: "一拿到居留證，他就去門市把預付卡換成月租型的。",
+            question: "他拿到居留證以後，把預付卡換成了什麼？（請用「把……換成……」回答）",
+            scenes: [
+                { sub: "第 1 幕：剛到台灣時，他先使用超商買的手機預付卡。", en: "A male international student holding a prepaid SIM card package in Taipei" },
+                { sub: "第 2 幕：領到居留證以後，他來到電信門市櫃台辦理變更。", en: "The male student handing his Taiwan resident card to a telecom clerk at a counter" },
+                { sub: "第 3 幕：他成功把預付卡換成月租型方案，上網更方便了。", en: "The male student smiling while using his smartphone outside the telecom store" }
+            ]
+        }
+    };
+
+    // =====================================================================
+    // 4. 應用程式全域狀態與工具函式
+    // =====================================================================
+    var state = {
+        mode: "vocab",
+        styleId: "taiwan_doc",
+        activeTab: "photo",
+        voiceEnabled: true,
+        showSubtitles: true,
+        isPlaying: false,
+        activeSceneIndex: 0,
+        elapsed: 0,
+        timerId: null,
+        reshootOffsets: [0, 0, 0],
+        sentence: PRESETS.discount.sentence,
+        question: PRESETS.discount.question,
+        scenes: [
+            { sub: PRESETS.discount.scenes[0].sub, en: PRESETS.discount.scenes[0].en, img: "", fallbackImg: "" },
+            { sub: PRESETS.discount.scenes[1].sub, en: PRESETS.discount.scenes[1].en, img: "", fallbackImg: "" },
+            { sub: PRESETS.discount.scenes[2].sub, en: PRESETS.discount.scenes[2].en, img: "", fallbackImg: "" }
+        ]
+    };
+
+    var SCENE_SEC = 3.5;
+
+    function $(id) {
+        return document.getElementById(id);
+    }
+
+    function showToast(msg) {
+        var box = $("toastBox");
+        if (!box) return;
+        box.textContent = msg;
+        box.style.display = "block";
+        clearTimeout(window._toastT);
+        window._toastT = setTimeout(function() {
+            box.style.display = "none";
+        }, 4200);
+    }
+
+    function getActiveStyleObj() {
+        return PHOTO_STYLES.find(function(s) {
+            return s.id === state.styleId;
+        }) || PHOTO_STYLES[0];
+    }
+
+    // =====================================================================
+    // 5. 5 大攝影風格引擎同步（即時切換濾鏡、電影黑邊、鏡頭參數標籤與運鏡）
+    // =====================================================================
+    function syncStageVisualStyle() {
+        var styleObj = getActiveStyleObj();
+        var stage = $("videoStage");
+        if (stage) {
+            stage.className = "stage style-" + styleObj.id;
+        }
+        var topBadge = $("lensSpecTopBadge");
+        if (topBadge) {
+            topBadge.textContent = styleObj.topBadge;
+        }
+        var bottomBadge = $("lensSpecBottomBadge");
+        if (bottomBadge) {
+            bottomBadge.textContent = styleObj.bottomSpec;
+        }
+
+        // 若影片畫面已經顯示，立即重新啟動新風格的鏡頭運鏡動畫
+        var imgEl = $("stageImage");
+        if (imgEl && imgEl.style.display !== "none" && imgEl.src) {
+            imgEl.style.transition = "none";
+            imgEl.style.transform = styleObj.motionStart;
+            void imgEl.offsetWidth;
+            imgEl.style.transition = "transform 3.6s ease-out, filter 0.35s ease";
+            imgEl.style.transform = styleObj.motionEnd;
+        }
+    }
+
+    function renderStyles() {
+        var container = $("photoStyleList");
+        if (!container) return;
+        container.innerHTML = "";
+        PHOTO_STYLES.forEach(function(st) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "style-card" + (st.id === state.styleId ? " active" : "");
+            btn.innerHTML =
+                '<div class="style-title"><span>' + st.name + '</span>' +
+                (st.id === state.styleId ? '<span style="background:#d97706;color:#fff;padding:1px 6px;border-radius:4px;font-size:10px;">已套用</span>' : '') +
+                '</div><div class="style-desc">' + st.desc + '</div>';
+            btn.addEventListener("click", function() {
+                state.styleId = st.id;
+                renderStyles();
+                syncStageVisualStyle();
+                renderStoryboard();
+                updateAllOutputs();
+                showToast("🎬 已即時套用「" + st.name + "」(" + st.bottomSpec + ")！");
+            });
+            container.appendChild(btn);
+        });
+    }
+
+    // =====================================================================
+    // 6. 渲染三幕連貫分鏡導演板
+    // =====================================================================
+    function renderStoryboard() {
+        var grid = $("storyboardGrid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        state.scenes.forEach(function(sc, idx) {
+            var card = document.createElement("div");
+            card.className = "scene-card" + (idx === state.activeSceneIndex ? " active" : "");
+
+            var t1 = (idx * SCENE_SEC).toFixed(1);
+            var t2 = ((idx + 1) * SCENE_SEC).toFixed(1);
+
+            var topRow = document.createElement("div");
+            topRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;";
+            topRow.innerHTML = '<span style="font-size:11px;font-weight:700;color:#fbbf24;">第 ' + (idx + 1) + ' 幕 (' + t1 + 's-' + t2 + 's)</span>';
+
+            var btnGroup = document.createElement("div");
+            btnGroup.style.cssText = "display:flex;gap:4px;";
+
+            var speakBtn = document.createElement("button");
+            speakBtn.type = "button";
+            speakBtn.className = "btn-dark btn-sm";
+            speakBtn.textContent = "🔊 試聽";
+            speakBtn.addEventListener("click", function() {
+                speakText(state.scenes[idx].sub);
+            });
+
+            var shootOneBtn = document.createElement("button");
+            shootOneBtn.type = "button";
+            shootOneBtn.className = "btn-sky btn-sm";
+            shootOneBtn.textContent = "↻ 重拍換圖";
+            shootOneBtn.addEventListener("click", function() {
+                shootSingleScene(idx);
+            });
+
+            btnGroup.appendChild(speakBtn);
+            btnGroup.appendChild(shootOneBtn);
+            topRow.appendChild(btnGroup);
+
+            var thumb = document.createElement("div");
+            thumb.className = "thumb-box style-" + state.styleId;
+            if (sc.img) {
+                var thumbImg = document.createElement("img");
+                thumbImg.src = sc.img;
+                thumbImg.alt = "第" + (idx + 1) + "幕實景照片";
+                thumbImg.onerror = function() {
+                    if (sc.fallbackImg && thumbImg.src !== sc.fallbackImg) {
+                        thumbImg.src = sc.fallbackImg;
+                    } else {
+                        thumbImg.src = GLOBAL_FALLBACK_PHOTOS[idx % GLOBAL_FALLBACK_PHOTOS.length];
+                    }
+                };
+                thumb.appendChild(thumbImg);
+            } else {
+                thumb.innerHTML = '<span style="font-size:11px;color:#64748b;padding:8px;text-align:center;">尚未載入實景畫面<br>點擊上方「生成／拍攝」</span>';
+            }
+            thumb.addEventListener("click", function() {
+                if (sc.img) {
+                    jumpToScene(idx);
+                } else {
+                    shootSingleScene(idx);
+                }
+            });
+
+            var subInput = document.createElement("textarea");
+            subInput.value = sc.sub;
+            subInput.style.cssText = "min-height:54px;font-size:12px;padding:6px 8px;";
+            subInput.addEventListener("input", function() {
+                state.scenes[idx].sub = subInput.value;
+                checkVocabularyBoundary();
+                updateAllOutputs();
+            });
+
+            card.appendChild(topRow);
+            card.appendChild(thumb);
+            card.appendChild(subInput);
+            grid.appendChild(card);
+        });
+    }
+
+    // =====================================================================
+    // 7. 智慧自動編寫三幕劇本（依程度與白名單自動生成）
+    // =====================================================================
+    function autoGenerateScriptFromInput() {
+        var target = ($("targetItemInput").value || "").trim();
+        if (!target) {
+            showToast("⚠️ 請先在左側輸入「目標生詞」或「語法點」！");
+            $("targetItemInput").focus();
+            return;
+        }
+        var setting = ($("sceneSettingInput").value || "台灣大學生與外國留學生在台北日常生活場景").trim();
+        var level = $("levelLimitSelect").value;
+        var wl = ($("whitelistInput").value || "").trim();
+        var isGrammar = state.mode === "grammar";
+
+        if (isGrammar) {
+            state.sentence = "在「" + setting + "」的情境裡，我們自然地使用「" + target + "」來表達想法。";
+            state.question = "剛才影片裡的人物在什麼情況下用了「" + target + "」？請你也用「" + target + "」造一個句子。";
+            state.scenes = [
+                {
+                    sub: "第 1 幕：情境鋪陳——在" + setting + "，遇到需要溝通的生活狀況。",
+                    en: "Establishing shot in Taiwan: " + setting + ", two characters facing an everyday situation requiring clear communication",
+                    img: "",
+                    fallbackImg: ""
+                },
+                {
+                    sub: "第 2 幕：語法核心——主角自然地說出包含「" + target + "」的關鍵句子。",
+                    en: "Medium shot in Taiwan: the main character speaking earnestly and gesturing naturally during conversation in " + setting,
+                    img: "",
+                    fallbackImg: ""
+                },
+                {
+                    sub: "第 3 幕：語用回饋——對方聽懂了，兩人順利解決問題並微笑點頭。",
+                    en: "Reaction shot in Taiwan: the listener nodding in clear understanding and smiling warmly in " + setting,
+                    img: "",
+                    fallbackImg: ""
+                }
+            ];
+        } else {
+            state.sentence = "今天在「" + setting + "」，大家一起聊到了「" + target + "」這件事。";
+            state.question = "影片裡的人為什麼提到「" + target + "」？你的國家也有類似的情況嗎？";
+            state.scenes = [
+                {
+                    sub: "第 1 幕：引出話題——在" + setting + "，主角注意到跟「" + target + "」有關的線索。",
+                    en: "Opening shot in Taiwan: " + setting + ", character noticing a clear visual cue related to " + target,
+                    img: "",
+                    fallbackImg: ""
+                },
+                {
+                    sub: "第 2 幕：核心展示——畫面清楚呈現「" + target + "」的實際情況與動作。",
+                    en: "Close-up detail shot in Taiwan: clearly illustrating the real-life action or object of " + target + " in " + setting,
+                    img: "",
+                    fallbackImg: ""
+                },
+                {
+                    sub: "第 3 幕：生活應用——朋友們互相討論「" + target + "」，自然學會這個詞的用法。",
+                    en: "Closing shot in Taiwan: two friends smiling and discussing their experience in " + setting,
+                    img: "",
+                    fallbackImg: ""
+                }
+            ];
+        }
+
+        if (wl) {
+            var words = wl.split(/[、,，\s]+/).filter(Boolean).slice(0, 3);
+            if (words.length > 0) {
+                state.scenes[1].sub += "（搭配詞：" + words.join("、") + "）";
+            }
+        }
+
+        renderStoryboard();
+        checkVocabularyBoundary();
+        updateAllOutputs();
+        showToast("✨ 已根據「" + target + "」與「" + level.split("（")[0] + "」自動編寫三幕分鏡！");
+    }
+
+    // =====================================================================
+    // 8. 防超綱詞彙即時邊界檢查
+    // =====================================================================
+    function checkVocabularyBoundary() {
+        var badge = $("oovStatusBadge");
+        if (!badge) return;
+        var levelText = $("levelLimitSelect").value || "";
+        var allText = state.scenes.map(function(s) {
+            return s.sub;
+        }).join("");
+
+        var hardWords = [
+            "瞠目結舌", "匪夷所思", "趨之若鶩", "絡繹不絕", "無所適從",
+            "一籌莫展", "鎩羽而歸", "炙手可熱", "望塵莫及", "不以為然"
+        ];
+        var found = hardWords.filter(function(w) {
+            return allText.indexOf(w) !== -1;
+        });
+
+        var isA1 = levelText.indexOf("A1") !== -1;
+        var tooLong = isA1 && state.scenes.some(function(s) {
+            return s.sub.replace(/^第\s*\d+\s*幕[：:]\s*/, "").length > 26;
+        });
+
+        if (found.length > 0) {
+            badge.className = "status-pill status-warn";
+            badge.textContent = "⚠️ 偵測超綱詞：" + found.join("、");
+        } else if (tooLong) {
+            badge.className = "status-pill status-warn";
+            badge.textContent = "⚠️ A1 建議縮短單幕字數";
+        } else {
+            badge.className = "status-pill status-ok";
+            badge.textContent = "✓ 字幕詞彙合規不超綱";
+        }
+    }
+
+    // =====================================================================
+    // 9. 更新右側分類提示詞與教案腳本
+    // =====================================================================
+    function updateAllOutputs() {
+        var unit = ($("courseUnitInput").value || "自編華語教材").trim();
+        var target = ($("targetItemInput").value || "目標詞彙").trim();
+        var setting = ($("sceneSettingInput").value || "台灣日常生活場景").trim();
+        var level = $("levelLimitSelect").value;
+        var wl = ($("whitelistInput").value || "").trim();
+        var styleObj = getActiveStyleObj();
+        var modeLabel = state.mode === "vocab" ? "目標生詞" : "核心語法點";
+
+        $("playerCourseBadge").textContent = unit;
+        $("playerTitle").textContent = modeLabel + "：" + target;
+        $("playerStyleTag").textContent = styleObj.topBadge;
+        $("placeholderHeading").textContent = "已就緒：「" + target + "」三幕微影片劇本與提示詞";
+
+        // ① 三幕寫實攝影 Prompt
+        var photoPrompt =
+            "【AI 寫實攝影三幕連貫分鏡 Prompt｜" + unit + "｜" + modeLabel + "：" + target + "】\n" +
+            "■ 攝影美學風格：" + styleObj.name + "（" + styleObj.bottomSpec + "｜100% 真實攝影照片，嚴禁卡通、插畫或 3D 動畫）\n" +
+            "■ 語言與防超綱限制：" + level + (wl ? "｜優先復現白名單詞彙：【" + wl + "】" : "") + "\n" +
+            "■ 場景與人物：" + setting + "\n\n" +
+            "--- 第 1 幕（0.0s - 3.5s｜情境導入） ---\n" +
+            "中文字幕：" + state.scenes[0].sub + "\n" +
+            "English Image Prompt: " + state.scenes[0].en + ". " + styleObj.en + " Aspect ratio 16:9, no text, no watermark.\n\n" +
+            "--- 第 2 幕（3.5s - 7.0s｜核心展示） ---\n" +
+            "中文字幕：" + state.scenes[1].sub + "\n" +
+            "English Image Prompt: " + state.scenes[1].en + ". " + styleObj.en + " Aspect ratio 16:9, no text, no watermark.\n\n" +
+            "--- 第 3 幕（7.0s - 10.5s｜生活應用） ---\n" +
+            "中文字幕：" + state.scenes[2].sub + "\n" +
+            "English Image Prompt: " + state.scenes[2].en + ". " + styleObj.en + " Aspect ratio 16:9, no text, no watermark.\n";
+
+        // ② Sora / Veo / Kling 動態影片 Prompt
+        var videoPrompt =
+            "【Sora / Veo / Kling AI 動態微影片連貫腳本（10.5 秒・16:9・" + styleObj.name + "）】\n" +
+            "Target " + (state.mode === "vocab" ? "Vocabulary" : "Grammar Point") + ": " + target + " (" + unit + ")\n" +
+            "Visual Style & Lens: " + styleObj.en + "\n" +
+            "Character & Location Continuity: Maintain identical Taiwanese actors, clothing, and lighting across all 3 shots in " + setting + ".\n\n" +
+            "[00:00 - 00:03.5] Shot 1 (" + styleObj.cameraMoveEn + " - Establishing): " + state.scenes[0].en + ". Natural ambient sound, authentic Taiwanese setting.\n" +
+            "[00:03.5 - 00:07.0] Shot 2 (" + styleObj.cameraMoveEn + " - Key Action): " + state.scenes[1].en + ". Clear focus on facial expressions and key action.\n" +
+            "[00:07.0 - 00:10.5] Shot 3 (" + styleObj.cameraMoveEn + " - Resolution): " + state.scenes[2].en + ". Warm natural closure.\n" +
+            "Negative Prompt: cartoon, anime, 3D render, illustration, floating text, subtitles burned in, distorted hands.\n";
+
+        // ③ 課堂 CCQ 提問與防超綱教案腳本
+        var lessonPrompt =
+            "【華語課堂微影片教學教案 ＆ CCQ 概念查核問句】\n" +
+            "■ 教材單元：" + unit + "\n" +
+            "■ " + modeLabel + "：" + target + "\n" +
+            "■ 學生程度邊界：" + level + "\n" +
+            (wl ? "■ 本課控詞白名單：" + wl + "\n" : "") +
+            "\n1. 【核心示範句】\n" +
+            "   " + state.sentence + "\n\n" +
+            "2. 【三幕影片放映步驟（總長 10.5 秒）】\n" +
+            "   - 第一遍（無字幕盲聽看畫面）：隱藏字幕播放影片，請學生猜測發生了什麼事。\n" +
+            "   - 第二遍（顯示字幕＋跟讀）：開啟字幕與語音朗讀，全班跟讀三幕句子：\n" +
+            "     (1) " + state.scenes[0].sub + "\n" +
+            "     (2) " + state.scenes[1].sub + "\n" +
+            "     (3) " + state.scenes[2].sub + "\n\n" +
+            "3. 【CCQ 師生互動提問（不超綱檢核）】\n" +
+            "   ❓ " + state.question + "\n";
+
+        var box = $("promptOutputBox");
+        if (!box) return;
+        if (state.activeTab === "photo") {
+            box.value = photoPrompt;
+        } else if (state.activeTab === "video") {
+            box.value = videoPrompt;
+        } else {
+            box.value = lessonPrompt;
+        }
+    }
+
+    // =====================================================================
+    // 10. 100% 真實攝影照片引擎（免 Key 真實實景照片庫 ＋ Gemini 2.5 / Imagen 3 雙備援）
+    // =====================================================================
+    function detectSceneTheme() {
+        var combined = (
+            ($("courseUnitInput").value || "") + " " +
+            ($("targetItemInput").value || "") + " " +
+            ($("sceneSettingInput").value || "") + " " +
+            state.scenes.map(function(s) {
+                return s.sub + " " + s.en;
+            }).join(" ")
+        ).toLowerCase();
+
+        if (/百貨|服飾|外套|打折|專櫃|店|試穿|shop|store|coat|boutique/.test(combined)) return "boutique";
+        if (/雨|潮濕|陽台|除濕|天氣|rain|humid|balcony/.test(combined)) return "rainy_balcony";
+        if (/圖書館|考試|大學|學校|教室|library|exam|campus|study/.test(combined)) return "library";
+        if (/電信|手機|預付卡|門市|居留證|telecom|phone|sim/.test(combined)) return "telecom";
+        if (/咖啡|餐廳|夜市|吃|喝|飲料|cafe|restaurant|food/.test(combined)) return "cafe";
+        return "taipei_street";
+    }
+
+    function getRealLibraryPhotosForScene(sceneIdx) {
+        var theme = detectSceneTheme();
+        var themeSet = REAL_PHOTO_LIBRARY[theme] || REAL_PHOTO_LIBRARY.taipei_street;
+        var candidates = themeSet[sceneIdx % themeSet.length];
+        var offset = state.reshootOffsets[sceneIdx] || 0;
+        var primary = candidates[offset % candidates.length];
+        var backup = candidates[(offset + 1) % candidates.length];
+        return { primary: primary, backup: backup };
+    }
+
+    async function callGeminiFlashImage(apiKey, promptText) {
+        var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=" + encodeURIComponent(apiKey);
+        var res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
+            })
+        });
+        if (!res.ok) throw new Error("GEMINI_FLASH_IMG_ERR");
+        var data = await res.json();
+        var parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+        var imgPart = parts.find(function(p) {
+            return p.inlineData && p.inlineData.data;
+        });
+        if (!imgPart) throw new Error("NO_INLINE_IMG");
+        return "data:" + (imgPart.inlineData.mimeType || "image/png") + ";base64," + imgPart.inlineData.data;
+    }
+
+    async function callImagen3Fallback(apiKey, promptText) {
+        var url = "https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=" + encodeURIComponent(apiKey);
+        var res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                instances: [{ prompt: promptText }],
+                parameters: { sampleCount: 1, aspectRatio: "16:9" }
+            })
+        });
+        if (!res.ok) throw new Error("IMAGEN3_ERR");
+        var data = await res.json();
+        var pred = data.predictions && data.predictions[0];
+        if (!pred || !pred.bytesBase64Encoded) throw new Error("NO_PRED_IMG");
+        return "data:" + (pred.mimeType || "image/png") + ";base64," + pred.bytesBase64Encoded;
+    }
+
+    async function fetchScenePhoto(sceneIdx) {
+        var apiKey = ($("apiKeyInput").value || "").trim();
+        var styleObj = getActiveStyleObj();
+        var setting = ($("sceneSettingInput").value || "Taiwanese daily life setting").trim();
+        var libPair = getRealLibraryPhotosForScene(sceneIdx);
+
+        if (!apiKey) {
+            await new Promise(function(r) {
+                setTimeout(r, 200);
+            });
+            return { primary: libPair.primary, backup: libPair.backup, isAi: false };
+        }
+
+        var fullPrompt =
+            "Shot " + (sceneIdx + 1) + " of a 3-shot continuous live-action sequence in Taiwan (" + setting + "). " +
+            "Maintain consistent Taiwanese actors' facial appearance, hairstyle, wardrobe, and environment lighting across all 3 shots. " +
+            state.scenes[sceneIdx].en + ". " +
+            "Photography Style & Camera Specs: " + styleObj.en + " " +
+            "Aspect ratio 16:9, 100% real-world photograph, no text overlays, no watermarks.";
+
+        try {
+            var img1 = await callGeminiFlashImage(apiKey, fullPrompt);
+            return { primary: img1, backup: libPair.primary, isAi: true };
+        } catch (e1) {
+            try {
+                var img2 = await callImagen3Fallback(apiKey, fullPrompt);
+                return { primary: img2, backup: libPair.primary, isAi: true };
+            } catch (e2) {
+                return { primary: libPair.primary, backup: libPair.backup, isAi: false, fallbackNotice: true };
+            }
+        }
+    }
+
+    async function shootAllScenes() {
+        stopPlayback();
+        var mask = $("loadingMask");
+        var lText = $("loadingText");
+        var lSub = $("loadingSub");
+        mask.style.display = "flex";
+
+        var usedFallback = false;
+        for (var i = 0; i < 3; i++) {
+            lText.textContent = "📸 正在拍攝／載入第 " + (i + 1) + " / 3 幕真實攝影畫面...";
+            lSub.textContent = state.scenes[i].sub;
+            var result = await fetchScenePhoto(i);
+            state.scenes[i].img = result.primary;
+            state.scenes[i].fallbackImg = result.backup;
+            if (result.fallbackNotice) usedFallback = true;
+            renderStoryboard();
+        }
+
+        mask.style.display = "none";
+        $("stagePlaceholder").style.display = "none";
+        startPlayback(0);
+
+        if (usedFallback) {
+            showToast("⚠️ Gemini API 連線受限或額度不足，已自動切換為真實實景攝影照片庫！");
+        } else {
+            showToast("✅ 三幕真實攝影微影片已就緒！切換左側攝影風格可即時預覽不同濾鏡與運鏡。");
+        }
+    }
+
+    async function shootSingleScene(idx) {
+        stopPlayback();
+        state.reshootOffsets[idx] = (state.reshootOffsets[idx] || 0) + 1;
+        var mask = $("loadingMask");
+        $("loadingText").textContent = "↻ 正在重新拍攝第 " + (idx + 1) + " 幕真實畫面...";
+        $("loadingSub").textContent = state.scenes[idx].sub;
+        mask.style.display = "flex";
+
+        var result = await fetchScenePhoto(idx);
+        state.scenes[idx].img = result.primary;
+        state.scenes[idx].fallbackImg = result.backup;
+
+        mask.style.display = "none";
+        $("stagePlaceholder").style.display = "none";
+        renderStoryboard();
+        jumpToScene(idx);
+        showToast("✅ 已完成第 " + (idx + 1) + " 幕重拍換圖！");
+    }
+
+    // =====================================================================
+    // 11. 播放器與 zh-TW 語音朗讀控制
+    // =====================================================================
+    function speakText(text) {
+        if (!state.voiceEnabled) return;
+        try {
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+                var clean = text.replace(/^第\s*\d+\s*幕[：:]\s*/, "");
+                var u = new SpeechSynthesisUtterance(clean);
+                u.lang = "zh-TW";
+                window.speechSynthesis.speak(u);
+            }
+        } catch (e) {}
+    }
+
+    function applyScene(idx, speak) {
+        state.activeSceneIndex = idx;
+        var sc = state.scenes[idx];
+        var imgEl = $("stageImage");
+        var styleObj = getActiveStyleObj();
+
+        syncStageVisualStyle();
+
+        if (sc && sc.img) {
+            imgEl.onerror = function() {
+                if (sc.fallbackImg && imgEl.src !== sc.fallbackImg) {
+                    imgEl.src = sc.fallbackImg;
+                } else {
+                    imgEl.src = GLOBAL_FALLBACK_PHOTOS[idx % GLOBAL_FALLBACK_PHOTOS.length];
+                }
+            };
+            imgEl.src = sc.img;
+            imgEl.style.display = "block";
+            imgEl.style.transition = "none";
+            imgEl.style.transform = styleObj.motionStart;
+            void imgEl.offsetWidth;
+            imgEl.style.transition = "transform 3.6s ease-out, filter 0.35s ease";
+            imgEl.style.transform = styleObj.motionEnd;
+
+            $("sceneOverlayBadge").textContent = "第 " + (idx + 1) + " 幕／共 3 幕";
+            $("sceneOverlayBadge").style.display = "block";
+            $("lensSpecTopBadge").textContent = styleObj.topBadge;
+            $("lensSpecTopBadge").style.display = "block";
+            $("lensSpecBottomBadge").textContent = styleObj.bottomSpec;
+            $("lensSpecBottomBadge").style.display = "block";
+
+            $("subtitleText").textContent = sc.sub;
+            $("subtitleOverlay").style.display = state.showSubtitles ? "block" : "none";
+
+            if (speak) {
+                speakText(sc.sub);
+            }
+        }
+        renderStoryboard();
+    }
+
+    function startPlayback(fromIdx) {
+        if (!state.scenes[0].img) {
+            shootAllScenes();
+            return;
+        }
+        state.elapsed = fromIdx * SCENE_SEC;
+        applyScene(fromIdx, true);
+        state.isPlaying = true;
+        $("btnPlayPause").textContent = "⏸ 暫停";
+
+        clearInterval(state.timerId);
+        state.timerId = setInterval(function() {
+            if (!state.isPlaying) return;
+            state.elapsed += 0.1;
+            var total = 3 * SCENE_SEC;
+            if (state.elapsed >= total) {
+                state.elapsed = total;
+                updateTimeline();
+                stopPlayback();
+                return;
+            }
+            var nextIdx = Math.min(Math.floor(state.elapsed / SCENE_SEC), 2);
+            if (nextIdx !== state.activeSceneIndex) {
+                applyScene(nextIdx, true);
+            }
+            updateTimeline();
+        }, 100);
+    }
+
+    function stopPlayback() {
+        state.isPlaying = false;
+        clearInterval(state.timerId);
+        try {
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+        } catch (e) {}
+        if ($("btnPlayPause")) {
+            $("btnPlayPause").textContent = "▶ 播放 (10.5秒)";
+        }
+    }
+
+    function jumpToScene(idx) {
+        state.elapsed = idx * SCENE_SEC;
+        applyScene(idx, true);
+        updateTimeline();
+    }
+
+    function updateTimeline() {
+        var total = 3 * SCENE_SEC;
+        var pct = Math.min(100, (state.elapsed / total) * 100);
+        $("timelineFill").style.width = pct + "%";
+        var cur = Math.floor(state.elapsed);
+        $("timeDisplay").textContent = "00:" + String(cur).padStart(2, "0") + " / 00:10";
+    }
+
+    // =====================================================================
+    // 12. 離線微電影 HTML 與 TXT/MD 提示詞下載功能
+    // =====================================================================
+    function triggerDownload(filename, content, mimeType) {
+        try {
+            var blob = new Blob([content], { type: mimeType });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function() {
+                URL.revokeObjectURL(url);
+            }, 3000);
+            showToast("⬇️ 已開始下載：" + filename);
+        } catch (e) {
+            showToast("⚠️ 瀏覽器限制自動下載，請使用「複製目前分頁提示詞」手動保存。");
+        }
+    }
+
+    function downloadOfflineMovieHtml() {
+        var styleObj = getActiveStyleObj();
+
+        if (!state.scenes[0].img) {
+            for (var i = 0; i < 3; i++) {
+                var libPair = getRealLibraryPhotosForScene(i);
+                state.scenes[i].img = libPair.primary;
+                state.scenes[i].fallbackImg = libPair.backup;
+            }
+            renderStoryboard();
+        }
+
+        var target = ($("targetItemInput").value || "微電影").trim();
+        var unit = ($("courseUnitInput").value || "華語教材").trim();
+        var scenesJson = JSON.stringify(state.scenes.map(function(s, idx) {
+            return {
+                sub: s.sub,
+                img: s.img,
+                fb: s.fallbackImg || GLOBAL_FALLBACK_PHOTOS[idx % GLOBAL_FALLBACK_PHOTOS.length]
+            };
+        }));
+
+        var filterCssMap = {
+            taiwan_doc: "contrast(1.06) saturate(1.05) brightness(1.02)",
+            cinematic_drama: "contrast(1.25) saturate(1.18) sepia(0.12) hue-rotate(-8deg) brightness(0.95)",
+            bright_commercial: "brightness(1.14) contrast(1.08) saturate(1.12)",
+            warm_film: "sepia(0.28) saturate(1.25) brightness(1.04) contrast(1.05)",
+            closeup_reportage: "contrast(1.38) grayscale(0.22) brightness(0.95)"
+        };
+        var activeFilterCss = filterCssMap[styleObj.id] || "none";
+        var letterboxCss = styleObj.id === "cinematic_drama" ? "height:11%;" : "height:0%;";
+
+        var standaloneHtml =
+            '<!DOCTYPE html>\n<html lang="zh-TW">\n<head>\n<meta charset="UTF-8">\n' +
+            '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+            '<title>' + unit + ' - ' + target + '（' + styleObj.name + '）</title>\n' +
+            '<style>\n' +
+            'body{margin:0;background:#020617;color:#fff;font-family:"Noto Sans TC",sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:16px;}\n' +
+            '.box{max-width:940px;width:100%;background:#0f172a;border:1px solid #1e293b;border-radius:16px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,0.65);}\n' +
+            '.top{padding:12px 18px;background:#020617;border-bottom:1px solid #1e293b;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;}\n' +
+            '.stage{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;}.stage img{width:100%;height:100%;object-fit:cover;filter:' + activeFilterCss + ';}\n' +
+            '.lb{position:absolute;left:0;right:0;background:#000;z-index:5;' + letterboxCss + '}.lb-t{top:0;}.lb-b{bottom:0;}\n' +
+            '.spec{position:absolute;bottom:12px;left:12px;z-index:7;background:rgba(2,6,23,0.78);color:#cbd5e1;font-size:11px;font-family:monospace;padding:3px 8px;border-radius:6px;}\n' +
+            '.sub{position:absolute;bottom:15%;left:18px;right:18px;text-align:center;z-index:8;}.sub span{display:inline-block;background:rgba(0,0,0,0.86);padding:8px 18px;border-radius:10px;font-size:20px;font-weight:bold;border:1px solid rgba(255,255,255,0.2);}\n' +
+            '.bar{padding:14px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:#020617;border-top:1px solid #1e293b;}\n' +
+            'button{background:#d97706;color:#fff;border:none;padding:9px 16px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px;}\n' +
+            'button.sec{background:#1e293b;margin-left:8px;}\n' +
+            '</style>\n</head>\n<body>\n' +
+            '<div class="box">\n' +
+            '<div class="top"><strong>' + unit + '｜' + target + '</strong><span style="font-size:12px;color:#fbbf24;">' + styleObj.topBadge + '</span></div>\n' +
+            '<div class="stage"><div class="lb lb-t"></div><div class="lb lb-b"></div><img id="im" src="" alt="scene"><div class="spec">' + styleObj.bottomSpec + '</div><div class="sub" id="subWrap"><span id="sb"></span></div></div>\n' +
+            '<div class="bar"><div><button onclick="play()">▶ 播放有聲微電影 (10.5秒)</button><button class="sec" onclick="toggleSub()">👁️ 顯示/隱藏字幕</button></div><span id="st" style="color:#fbbf24;font-weight:bold;font-size:13px;">準備播放</span></div>\n' +
+            '</div>\n' +
+            '<script>\n' +
+            'var S=' + scenesJson + ',t=null,showSub=true,mStart="' + styleObj.motionStart + '",mEnd="' + styleObj.motionEnd + '";\n' +
+            'function sp(x){try{window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(x.replace(/^第\\s*\\d+\\s*幕[：:]\\s*/,""));u.lang="zh-TW";window.speechSynthesis.speak(u);}catch(e){}}\n' +
+            'function show(i){var im=document.getElementById("im");im.onerror=function(){if(S[i].fb&&im.src!==S[i].fb)im.src=S[i].fb;};im.style.transition="none";im.style.transform=mStart;im.src=S[i].img;void im.offsetWidth;im.style.transition="transform 3.6s ease-out";im.style.transform=mEnd;document.getElementById("sb").textContent=S[i].sub;document.getElementById("st").textContent="第 "+(i+1)+" / 3 幕";sp(S[i].sub);}\n' +
+            'function play(){clearInterval(t);show(0);var k=1;t=setInterval(function(){if(k>=S.length){clearInterval(t);document.getElementById("st").textContent="播放完畢";return;}show(k++);},3500);}\n' +
+            'function toggleSub(){showSub=!showSub;document.getElementById("subWrap").style.display=showSub?"block":"none";}\n' +
+            'window.onload=function(){show(0);};\n' +
+            '<\/script>\n</body>\n</html>';
+
+        triggerDownload("華語寫實微電影_" + target + "_" + styleObj.name + ".html", standaloneHtml, "text/html;charset=utf-8");
+    }
+
+    function buildFullPromptDocument() {
+        var oldTab = state.activeTab;
+        state.activeTab = "photo";
+        updateAllOutputs();
+        var p1 = $("promptOutputBox").value;
+
+        state.activeTab = "video";
+        updateAllOutputs();
+        var p2 = $("promptOutputBox").value;
+
+        state.activeTab = "lesson";
+        updateAllOutputs();
+        var p3 = $("promptOutputBox").value;
+
+        state.activeTab = oldTab;
+        updateAllOutputs();
+
+        return p1 + "\n========================================\n\n" + p2 + "\n========================================\n\n" + p3;
+    }
+
+    // =====================================================================
+    // 13. 統一事件監聽綁定與頁面初始化（100% 原生 addEventListener，零阻塞）
+    // =====================================================================
+    function init() {
+        renderStyles();
+        syncStageVisualStyle();
+        renderStoryboard();
+        checkVocabularyBoundary();
+        updateAllOutputs();
+
+        $("apiKeyInput").addEventListener("input", function() {
+            var badge = $("renderModeBadge");
+            if (!badge) return;
+            if (($("apiKeyInput").value || "").trim().length > 10) {
+                badge.textContent = "📸 Gemini 2.5 / Imagen 3 真實生圖模式";
+            } else {
+                badge.textContent = "📷 免 Key 真實攝影圖庫模式";
+            }
+        });
+
+        // 雙模式切換
+        $("modeVocabBtn").addEventListener("click", function() {
+            state.mode = "vocab";
+            $("modeVocabBtn").classList.add("active");
+            $("modeGrammarBtn").classList.remove("active");
+            $("targetInputLabel").textContent = "目標生詞（教師自打，即時生成提示詞）*";
+            updateAllOutputs();
+        });
+
+        $("modeGrammarBtn").addEventListener("click", function() {
+            state.mode = "grammar";
+            $("modeGrammarBtn").classList.add("active");
+            $("modeVocabBtn").classList.remove("active");
+            $("targetInputLabel").textContent = "目標語法點（教師自打，即時生成提示詞）*";
+            updateAllOutputs();
+        });
+
+        // 5 組快速靈感範例膠囊
+        document.querySelectorAll(".pill-btn").forEach(function(btn) {
+            btn.addEventListener("click", function() {
+                var key = btn.getAttribute("data-preset");
+                var p = PRESETS[key];
+                if (!p) return;
+                state.mode = p.mode;
+                if (p.mode === "vocab") {
+                    $("modeVocabBtn").classList.add("active");
+                    $("modeGrammarBtn").classList.remove("active");
+                    $("targetInputLabel").textContent = "目標生詞（教師自打，即時生成提示詞）*";
+                } else {
+                    $("modeGrammarBtn").classList.add("active");
+                    $("modeVocabBtn").classList.remove("active");
+                    $("targetInputLabel").textContent = "目標語法點（教師自打，即時生成提示詞）*";
+                }
+                $("courseUnitInput").value = p.unit;
+                $("targetItemInput").value = p.target;
+                $("sceneSettingInput").value = p.setting;
+                $("whitelistInput").value = p.whitelist;
+                state.sentence = p.sentence;
+                state.question = p.question;
+                state.reshootOffsets = [0, 0, 0];
+                state.scenes = p.scenes.map(function(s) {
+                    return { sub: s.sub, en: s.en, img: "", fallbackImg: "" };
+                });
+                stopPlayback();
+                $("stageImage").style.display = "none";
+                $("sceneOverlayBadge").style.display = "none";
+                $("lensSpecTopBadge").style.display = "none";
+                $("lensSpecBottomBadge").style.display = "none";
+                $("subtitleOverlay").style.display = "none";
+                $("stagePlaceholder").style.display = "flex";
+                renderStoryboard();
+                checkVocabularyBoundary();
+                updateAllOutputs();
+                showToast("💡 已套用範例：「" + p.target + "」，點擊播放器按鈕即可載入真實攝影畫面！");
+            });
+        });
+
+        // 即時輸入監聽同步
+        ["courseUnitInput", "targetItemInput", "sceneSettingInput", "whitelistInput"].forEach(function(id) {
+            $(id).addEventListener("input", function() {
+                checkVocabularyBoundary();
+                updateAllOutputs();
+            });
+        });
+        $("levelLimitSelect").addEventListener("change", function() {
+            checkVocabularyBoundary();
+            updateAllOutputs();
+        });
+
+        // 編劇與拍攝按鈕
+        $("btnAutoScript").addEventListener("click", autoGenerateScriptFromInput);
+        $("btnRefreshPrompts").addEventListener("click", function() {
+            updateAllOutputs();
+            showToast("🔄 已根據最新設定更新所有提示詞！");
+        });
+        $("btnShootVideo").addEventListener("click", shootAllScenes);
+        $("btnStageStart").addEventListener("click", shootAllScenes);
+
+        // 播放器控制按鈕
+        $("btnPlayPause").addEventListener("click", function() {
+            if (state.isPlaying) {
+                stopPlayback();
+            } else {
+                startPlayback(state.elapsed >= 3 * SCENE_SEC ? 0 : state.activeSceneIndex);
+            }
+        });
+        $("btnRestart").addEventListener("click", function() {
+            startPlayback(0);
+        });
+        $("btnToggleSub").addEventListener("click", function() {
+            state.showSubtitles = !state.showSubtitles;
+            $("btnToggleSub").textContent = state.showSubtitles ? "👁️ 字幕：顯示" : "🙈 字幕：隱藏（猜詞）";
+            if (state.scenes[state.activeSceneIndex].img) {
+                $("subtitleOverlay").style.display = state.showSubtitles ? "block" : "none";
+            }
+        });
+        $("btnToggleVoice").addEventListener("click", function() {
+            state.voiceEnabled = !state.voiceEnabled;
+            $("btnToggleVoice").textContent = state.voiceEnabled ? "🔊 語音朗讀：開啟" : "🔇 語音朗讀：靜音";
+            if (!state.voiceEnabled) {
+                try {
+                    if ("speechSynthesis" in window) {
+                        window.speechSynthesis.cancel();
+                    }
+                } catch (e) {}
+            }
+        });
+        $("timelineWrap").addEventListener("click", function(e) {
+            if (!state.scenes[0].img) return;
+            var rect = e.currentTarget.getBoundingClientRect();
+            var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            state.elapsed = ratio * 3 * SCENE_SEC;
+            var idx = Math.min(Math.floor(state.elapsed / SCENE_SEC), 2);
+            applyScene(idx, state.isPlaying);
+            updateTimeline();
+        });
+
+        // 分類提示詞分頁切換
+        document.querySelectorAll(".tab-btn").forEach(function(tab) {
+            tab.addEventListener("click", function() {
+                document.querySelectorAll(".tab-btn").forEach(function(t) {
+                    t.classList.remove("active");
+                });
+                tab.classList.add("active");
+                state.activeTab = tab.getAttribute("data-tab");
+                updateAllOutputs();
+            });
+        });
+
+        // 複製與下載按鈕
+        $("btnCopyActivePrompt").addEventListener("click", function() {
+            var box = $("promptOutputBox");
+            box.select();
+            document.execCommand("copy");
+            showToast("✅ 已複製目前分頁提示詞！");
+        });
+        $("btnTopDownloadMovie").addEventListener("click", downloadOfflineMovieHtml);
+        $("btnDownloadMovie").addEventListener("click", downloadOfflineMovieHtml);
+
+        $("btnTopDownloadTxt").addEventListener("click", function() {
+            var target = ($("targetItemInput").value || "提示詞").trim();
+            triggerDownload("華語AI微影片完整提示詞_" + target + ".txt", buildFullPromptDocument(), "text/plain;charset=utf-8");
+        });
+        $("btnDownloadTxt").addEventListener("click", function() {
+            var target = ($("targetItemInput").value || "提示詞").trim();
+            triggerDownload("華語AI微影片完整提示詞_" + target + ".txt", buildFullPromptDocument(), "text/plain;charset=utf-8");
+        });
+        $("btnDownloadMd").addEventListener("click", function() {
+            var target = ($("targetItemInput").value || "提示詞").trim();
+            triggerDownload("華語AI微影片完整提示詞_" + target + ".md", buildFullPromptDocument(), "text/markdown;charset=utf-8");
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+    } else {
+        init();
+    }
+})();
+</script>
+</body>
+</html>

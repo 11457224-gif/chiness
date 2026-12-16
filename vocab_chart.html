@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>《當代中文課程》全冊通用・教師自訂生詞／語法寫實攝影示意圖工作台</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入思源黑體、思源宋體與 Inter 字型 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        mono: ['"Consolas"', '"Monaco"', '"Noto Sans TC"', 'monospace'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FAF8F5',
+                            100: '#F3EFEA',
+                            200: '#E6DFD5',
+                        },
+                        terra: {
+                            50: '#FDF6F2',
+                            100: '#FBE8DF',
+                            200: '#F5CBB8',
+                            500: '#B85D38',
+                            600: '#9A4D2E',
+                            700: '#7D3C22',
+                            800: '#5E2B17',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body, p, div, span, h1, h2, h3, label, button, input, select, textarea {
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F3EFEA; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #D6C9B8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9A4D2E; }
+
+        @keyframes pulseScan {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 1; }
+        }
+        .loading-pulse { animation: pulseScan 1.5s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-cream-50 text-stone-800 antialiased min-h-screen overflow-x-hidden">
+
+    <!-- 頂部主導覽列 -->
+    <header class="bg-white border-b border-cream-200 sticky top-0 z-30 shadow-2xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- 品牌標題 -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-stone-900 to-terra-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                        <circle cx="12" cy="13" r="3.5"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="font-serif text-base sm:text-lg font-bold text-stone-900 tracking-tight">《當代中文課程》全冊通用・寫實攝影示意圖工作台</h1>
+                        <span class="bg-stone-900 text-amber-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">教師自由輸入・AI 視覺適配＆防超綱審核</span>
+                    </div>
+                    <p class="text-xs text-stone-500 mt-0.5">支援第一冊至第六冊任意生詞或語法點｜自動判定是否適合圖片呈現｜嚴格鎖定冊別詞彙不超綱</p>
+                </div>
+            </div>
+
+            <!-- 右側功能按鈕 -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="toggleGuideModal()" class="bg-white hover:bg-amber-50 border border-stone-300 text-stone-800 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5">
+                    <span>🧭</span>
+                    <span>什麼詞適合用圖片？</span>
+                </button>
+
+                <button type="button" onclick="toggleGalleryDrawer()" class="bg-cream-100 hover:bg-terra-50 border border-cream-200 hover:border-terra-300 text-stone-800 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5">
+                    <span>🗂️</span>
+                    <span>備課圖庫 (<span id="galleryCountBadge">0</span>)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主工作台雙欄佈局 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- ========================================================= -->
+            <!-- 左側控制面板（5 欄）：教師自由輸入、冊別防超綱設定、攝影風格 -->
+            <!-- ========================================================= -->
+            <section class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-cream-200 space-y-4 min-w-0">
+                <div class="flex items-center justify-between pb-2.5 border-b border-cream-100">
+                    <h2 class="text-sm sm:text-base font-bold text-stone-800 flex items-center gap-2">
+                        <span class="w-1.5 h-5 rounded-full bg-terra-600 inline-block"></span>
+                        <span>教師自訂教學目標與攝影設定</span>
+                    </h2>
+                    <button type="button" onclick="resetDefaults()" class="text-xs font-medium text-stone-400 hover:text-terra-600 transition cursor-pointer">
+                        重設範例
+                    </button>
+                </div>
+
+                <!-- 1. 冊別與課次範圍（防超綱基準線） -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <div class="sm:col-span-7">
+                        <label for="bookLevelSelect" class="block text-xs font-bold text-stone-700 mb-1">1. 學生程度上限（防超綱基準）：</label>
+                        <select id="bookLevelSelect" onchange="renderPedagogyDetails()" class="w-full rounded-xl border border-stone-300 bg-cream-50/80 px-3 py-2 text-xs font-bold text-stone-800 focus:border-terra-600 focus:ring-2 focus:ring-terra-100 outline-none transition">
+                            <option value="第一冊（基礎入門・A1）">《當代中文》第一冊（基礎入門）</option>
+                            <option value="第二冊（初級進階・A2）">《當代中文》第二冊（初級進階）</option>
+                            <option value="第三冊（中級基礎・B1）" selected>《當代中文》第三冊（中級基礎）</option>
+                            <option value="第四冊（中級進階・B1+）">《當代中文》第四冊（中級進階）</option>
+                            <option value="第五冊（中高級・B2）">《當代中文》第五冊（中高級）</option>
+                            <option value="第六冊（高級・C1）">《當代中文》第六冊（高級）</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-5">
+                        <label for="lessonNoteInput" class="block text-xs font-bold text-stone-700 mb-1">課次備註（選填）：</label>
+                        <input type="text" id="lessonNoteInput" value="第三冊 L1 選課" placeholder="例：第二冊 L5" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 focus:border-terra-600 outline-none">
+                    </div>
+                </div>
+
+                <!-- 2. 教學目標類型 -->
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">2. 教學重點類型：</label>
+                    <div class="grid grid-cols-2 gap-2 p-1 bg-cream-100 rounded-xl border border-cream-200">
+                        <button type="button" id="modeVocabBtn" onclick="switchTargetMode('vocab')" class="py-1.5 px-3 rounded-lg text-xs font-bold bg-white text-terra-700 shadow-2xs transition cursor-pointer">
+                            📌 生詞（詞彙／慣用語）
+                        </button>
+                        <button type="button" id="modeGrammarBtn" onclick="switchTargetMode('grammar')" class="py-1.5 px-3 rounded-lg text-xs font-bold text-stone-600 hover:text-stone-900 transition cursor-pointer">
+                            🧩 語法點（句型／補語）
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. 教師自己寫：目標生詞／語法點 + 課文情境或例句 -->
+                <div class="space-y-2.5 p-3.5 rounded-xl bg-cream-50/90 border border-cream-200">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="teacherTargetInput" class="text-xs font-bold text-stone-800">3. 輸入要教的生詞或語法點（必填）：</label>
+                            <span class="text-[11px] text-terra-700 font-semibold">教師自由輸入</span>
+                        </div>
+                        <input type="text" id="teacherTargetInput" value="熬夜" placeholder="例如：熬夜、打折、除了……以外、雖然、畢竟……" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm font-bold text-stone-900 focus:border-terra-600 focus:ring-2 focus:ring-terra-100 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="teacherContextInput" class="block text-xs font-bold text-stone-700 mb-1">
+                            課文原句或想呈現的台灣情境（選填，留白則由 AI 依該冊程度自動設計）：
+                        </label>
+                        <textarea id="teacherContextInput" rows="2" placeholder="例：安德思每天熬夜念書，可是還是差一點被當。（可貼上課文句子或簡述情境）" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-800 leading-relaxed focus:border-terra-600 focus:ring-2 focus:ring-terra-100 outline-none resize-none">安德思每天熬夜念書，可是還是差一點被當。</textarea>
+                    </div>
+
+                    <!-- 教師測試快捷範例（方便一鍵體驗「適合」與「不適合」的判定） -->
+                    <div class="pt-1 flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-bold text-stone-500">測試範例：</span>
+                        <button type="button" onclick="fillTeacherPreset('第一冊（基礎入門・A1）', '第一冊 L4', 'vocab', '珍珠奶茶', '台灣夜市或手搖飲店買珍珠奶茶。')" class="text-[11px] px-2 py-0.5 rounded bg-white hover:bg-emerald-50 border border-stone-200 text-stone-700 cursor-pointer">珍珠奶茶 (1冊)</button>
+                        <button type="button" onclick="fillTeacherPreset('第二冊（初級進階・A2）', '第二冊 L6', 'grammar', '越……越……（雨越下越大）', '下午的雨越下越大，沒帶傘很不方便。')" class="text-[11px] px-2 py-0.5 rounded bg-white hover:bg-emerald-50 border border-stone-200 text-stone-700 cursor-pointer">越…越… (2冊)</button>
+                        <button type="button" onclick="fillTeacherPreset('第三冊（中級基礎・B1）', '第三冊 L2', 'vocab', '發票 / 退換貨', '買外套回家發現袖子太長，帶著發票回店裡換貨。')" class="text-[11px] px-2 py-0.5 rounded bg-white hover:bg-emerald-50 border border-stone-200 text-stone-700 cursor-pointer">發票換貨 (3冊)</button>
+                        <button type="button" onclick="fillTeacherPreset('第四冊（中級進階・B1+）', '第四冊 測試', 'vocab', '畢竟 / 難免', '測試純抽象邏輯連接副詞是否適合單張照片。')" class="text-[11px] px-2 py-0.5 rounded bg-white hover:bg-amber-50 border border-amber-200 text-amber-900 cursor-pointer">測試抽象詞「畢竟」</button>
+                    </div>
+                </div>
+
+                <!-- 4. 5 種截然不同的真實寫實攝影風格 -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-bold text-stone-700">4. 寫實攝影風格（按哪一種就拍出哪一種質感）：</label>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">100% 真實照片</span>
+                    </div>
+                    <div id="photoStyleGrid" class="space-y-1.5">
+                        <!-- JS 動態渲染 5 種寫實攝影風格 -->
+                    </div>
+                </div>
+
+                <!-- 5. 構圖與比例設定 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div>
+                        <label for="layoutSelect" class="block text-xs font-bold text-stone-700 mb-1">5. 示意圖構圖方式</label>
+                        <select id="layoutSelect" onchange="renderPedagogyDetails()" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-800 focus:border-terra-600 outline-none">
+                            <option value="auto" selected>依 AI 教學判定自動選擇</option>
+                            <option value="single">單一實景特寫（Single Shot）</option>
+                            <option value="split">雙格前後對比（2-Panel Split）</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="aspectSelect" class="block text-xs font-bold text-stone-700 mb-1">6. 畫面比例（用途）</label>
+                        <select id="aspectSelect" onchange="onAspectChange()" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-800 focus:border-terra-600 outline-none">
+                            <option value="16:9" selected>16:9 寬螢幕（PPT 簡報）</option>
+                            <option value="4:3">4:3 標準教學投影</option>
+                            <option value="1:1">1:1 單詞閃卡</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 純視覺無字模式開關 -->
+                <div class="p-3 rounded-xl bg-cream-50 border border-cream-200 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-stone-900">純視覺無文字模式（推薦・防超綱干擾）</div>
+                        <div class="text-[11px] text-stone-500 mt-0.5 leading-snug">照片內嚴格不出現任何中英文字與對話框，避免超綱干擾</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input type="checkbox" id="noTextToggle" checked onchange="onNoTextToggleChange()" class="sr-only peer">
+                        <div class="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-terra-600"></div>
+                    </label>
+                </div>
+
+                <!-- 雙行動按鈕：先判定適不適合 / 直接審核並拍攝 -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1">
+                    <button type="button" id="evaluateOnlyBtn" onclick="runPedagogicalEvaluationOnly()" class="sm:col-span-5 bg-white hover:bg-amber-50 border-2 border-stone-800 text-stone-900 font-bold text-xs sm:text-sm py-3 px-3 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5">
+                        <span>🔍</span>
+                        <span>僅判定適不適合</span>
+                    </button>
+                    <button type="button" id="mainGenerateBtn" onclick="evaluateAndGeneratePhoto(false)" class="sm:col-span-7 bg-gradient-to-r from-stone-900 via-stone-800 to-terra-600 hover:from-black hover:to-terra-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow-md transition cursor-pointer flex items-center justify-center gap-1.5">
+                        <span>📷</span>
+                        <span>審核並拍攝寫實照片</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- 右側工作區（7 欄）：AI 教學適用性與防超綱判定卡 + 寫實攝影舞台 -->
+            <!-- ========================================================= -->
+            <div class="lg:col-span-7 space-y-5 min-w-0">
+
+                <!-- ******************************************************* -->
+                <!-- 【AI 教學適用性與防超綱審核報告卡】 -->
+                <!-- ******************************************************* -->
+                <section id="verdictCard" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-emerald-200 space-y-3 transition-all">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="verdictBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300">
+                                ✅ 高度適合用寫實圖片呈現
+                            </span>
+                            <span id="verdictLevelBadge" class="text-xs font-bold text-stone-600 bg-stone-100 px-2.5 py-1 rounded-lg">
+                                基準：第三冊（中級基礎）
+                            </span>
+                        </div>
+                        <span id="verdictMethodBadge" class="text-xs font-bold text-terra-700 bg-terra-50 border border-terra-200 px-2.5 py-1 rounded-lg">
+                            建議構圖：單一實景特寫
+                        </span>
+                    </div>
+
+                    <p id="verdictReasonText" class="text-xs sm:text-sm text-stone-800 leading-relaxed font-medium">
+                        「熬夜」具備明確的時間線索（深夜窗外黑夜、檯燈照明）與生理狀態（疲倦揉眼、書桌堆滿課本），學生看圖即可直覺理解詞義，不需依賴文字說明。
+                    </p>
+
+                    <!-- 若判定「不適合」或「勉強適合」時，顯示替代教學建議與強制試拍按鈕 -->
+                    <div id="verdictAlternativeBox" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+                        <div class="text-xs font-bold text-amber-900">💡 華語教學法替代建議（為何不建議硬用圖片）：</div>
+                        <p id="verdictAlternativeText" class="text-xs text-amber-950 leading-relaxed"></p>
+                        <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] text-amber-800 font-semibold">若老師仍想看看勉強視覺化的效果，可按右側按鈕強制試拍：</span>
+                            <button type="button" onclick="evaluateAndGeneratePhoto(true)" class="bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+                                ⚠️ 仍要強制試拍看看
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 防超綱檢查標籤列 -->
+                    <div class="pt-1 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <span id="antiOutOfSyllabusStatus" class="font-bold text-emerald-700 flex items-center gap-1">
+                            🛡️ 防超綱審核通過：配套例句與提問已嚴格限制在《當代中文》第三冊及以下詞彙範圍
+                        </span>
+                    </div>
+                </section>
+
+                <!-- ******************************************************* -->
+                <!-- 【寫實攝影示意表徵圖舞台】 -->
+                <!-- ******************************************************* -->
+                <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-cream-200 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-cream-100">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span id="badgeCurrentTarget" class="bg-terra-100 text-terra-800 border border-terra-200 text-xs font-bold px-2.5 py-1 rounded-lg">
+                                生詞：熬夜 (áoyè)
+                            </span>
+                            <span id="badgeActiveStyle" class="bg-stone-900 text-amber-200 text-xs font-bold px-2.5 py-1 rounded-lg">
+                                📷 台灣日常紀實街拍
+                            </span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-700 bg-stone-50 hover:bg-stone-100 border border-stone-200 px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+                                <input type="checkbox" id="subtitleOverlayToggle" onchange="toggleSubtitlePreview()" class="accent-terra-600 rounded">
+                                <span>疊加不超綱例句字幕</span>
+                            </label>
+                            <button type="button" onclick="evaluateAndGeneratePhoto(true)" class="bg-white hover:bg-stone-50 border border-stone-300 text-stone-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+                                ↻ 依目前風格重拍
+                            </button>
+                            <button type="button" onclick="downloadStaticPng()" class="bg-terra-600 hover:bg-terra-700 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-2xs transition cursor-pointer">
+                                📥 下載 PNG 圖卡
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 寫實照片呈現舞台 -->
+                    <div class="flex justify-center bg-stone-900/5 rounded-xl p-2 sm:p-3 border border-cream-200">
+                        <div id="photoStageWrapper" class="w-full aspect-video rounded-xl overflow-hidden shadow-md border border-stone-300 bg-stone-900 relative flex items-center justify-center transition-all duration-300">
+                            <!-- 審核／拍攝中遮罩 -->
+                            <div id="photoLoadingOverlay" class="hidden absolute inset-0 bg-stone-950/88 backdrop-blur-xs z-20 flex flex-col items-center justify-center p-6 text-center text-white">
+                                <div class="w-11 h-11 rounded-full border-4 border-amber-400 border-t-transparent animate-spin mb-3"></div>
+                                <div id="photoLoadingTitle" class="text-sm sm:text-base font-bold text-amber-200 loading-pulse">正在進行教學適用性與防超綱審核...</div>
+                                <p id="photoLoadingSub" class="text-xs text-stone-300 mt-1 max-w-md">先確認詞彙是否適合視覺化、過濾超綱字詞，再啟動寫實攝影引擎</p>
+                            </div>
+
+                            <!-- 真實 AI 生成照片 -->
+                            <img id="generatedPhotoImg" src="" alt="寫實攝影示意圖" class="w-full h-full object-cover hidden">
+
+                            <!-- 初始或判定不適合時的待機畫面 -->
+                            <div id="photoEmptyState" class="p-6 text-center text-stone-300 max-w-md space-y-2">
+                                <div id="photoEmptyIcon" class="text-3xl">📷</div>
+                                <div id="photoEmptyTitle" class="text-sm font-bold text-white">輸入生詞或語法點，立即審核並拍攝寫實照片</div>
+                                <p id="photoEmptyDesc" class="text-xs text-stone-400 leading-relaxed">左側輸入任何《當代中文》生詞或語法點後，系統會先判定是否適合用圖片呈現，並嚴格控制配套例句不超綱。</p>
+                            </div>
+
+                            <!-- 右上角攝影風格浮水印 -->
+                            <div id="photoStyleCornerBadge" class="absolute top-3 right-3 bg-black/70 backdrop-blur-xs text-amber-200 text-[11px] font-bold px-2.5 py-1 rounded-md border border-white/15 pointer-events-none z-10">
+                                台灣日常紀實街拍・35mm
+                            </div>
+
+                            <!-- 底部課文例句字幕疊加（勾選時顯示） -->
+                            <div id="subtitleOverlayBar" class="hidden absolute bottom-3 left-3 right-3 bg-black/82 backdrop-blur-xs text-amber-100 text-center px-4 py-2.5 rounded-xl border border-white/15 z-10 shadow-lg">
+                                <div id="subtitleOverlayText" class="text-sm sm:text-base font-bold tracking-wide">他每天熬夜念書，可是還是差一點被當。</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="photoErrorBar" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 flex items-center justify-between gap-2">
+                        <span id="photoErrorText">連線暫時繁忙，請點擊重試。</span>
+                        <button type="button" onclick="evaluateAndGeneratePhoto(true)" class="shrink-0 bg-rose-700 text-white font-bold px-3 py-1 rounded-lg hover:bg-rose-800 cursor-pointer">重新執行</button>
+                    </div>
+                </section>
+
+                <!-- ******************************************************* -->
+                <!-- 底部區塊：防超綱配套例句與課堂師生互動引導 -->
+                <!-- ******************************************************* -->
+                <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-cream-200 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-cream-100">
+                        <h3 class="text-sm sm:text-base font-bold text-stone-800 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-terra-100 text-terra-700 inline-flex items-center justify-center text-xs font-black">教</span>
+                            不超綱配套例句與課堂師生互動引導
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 cursor-pointer">
+                                <input type="checkbox" id="showPinyinToggle" checked onchange="renderPedagogyDetails()" class="accent-terra-600">
+                                <span>顯示拼音</span>
+                            </label>
+                            <button type="button" onclick="copyPedagogy()" class="bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+                                複製教學引導
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 防超綱標準例句 -->
+                    <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200/90">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <span id="exampleLevelTag" class="text-xs font-bold text-terra-700">嚴格限定《當代中文》第三冊及以下詞彙（絕不超綱）</span>
+                            <span id="posBadge" class="text-[11px] font-bold bg-white text-stone-600 border border-amber-200 px-2 py-0.5 rounded">離合詞 V-sep</span>
+                        </div>
+                        <p id="recSentenceZh" class="text-base sm:text-lg font-bold text-stone-900 mt-1 leading-relaxed">
+                            他每天熬夜念書，可是還是差一點被當。
+                        </p>
+                        <p id="recSentencePy" class="text-xs sm:text-sm font-mono text-terra-700 mt-1">
+                            Tā měitiān áoyè niànshū, kěshì háishi chà yīdiǎn bèi dāng.
+                        </p>
+                    </div>
+
+                    <!-- 雙欄：寫實攝影構圖設計 + 課堂師生互動提問 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80">
+                            <div class="text-xs font-bold text-stone-800 mb-1.5">📷 寫實攝影與情境設計邏輯</div>
+                            <p id="designLogicText" class="text-xs text-stone-600 leading-relaxed"></p>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80">
+                            <div class="text-xs font-bold text-sky-900 mb-1.5">💬 課堂師生互動提問（僅用已學詞彙）</div>
+                            <ul id="classroomQuestionsList" class="text-xs text-sky-950 space-y-1.5 list-disc list-inside leading-relaxed"></ul>
+                        </div>
+                    </div>
+
+                    <!-- 檢視寫實攝影英文指令 -->
+                    <details class="pt-1">
+                        <summary class="text-xs font-semibold text-stone-500 hover:text-terra-700 cursor-pointer select-none">
+                            檢視 AI 審核生成的寫實攝影英文指令（Photographic Prompt）
+                        </summary>
+                        <div class="mt-2 p-3 rounded-xl bg-stone-900 text-stone-200 font-mono text-[11px] leading-relaxed">
+                            <pre id="rawPromptPreview" class="whitespace-pre-wrap"></pre>
+                        </div>
+                    </details>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- 彈窗：教學法說明——什麼生詞／語法點適合用圖片？ -->
+    <div id="guideModal" class="fixed inset-0 bg-stone-900/50 backdrop-blur-2xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-cream-200 overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="p-4 bg-cream-50 border-b border-cream-200 flex items-center justify-between">
+                <div>
+                    <h3 class="font-serif text-base font-bold text-stone-900">🧭 華語教學圖片適配性與防超綱判定標準</h3>
+                    <p class="text-xs text-stone-500 mt-0.5">系統每次收到教師輸入的詞彙／語法點時，皆依下列三大教學法準則進行把關</p>
+                </div>
+                <button type="button" onclick="toggleGuideModal()" class="w-8 h-8 rounded-lg bg-white border border-stone-200 text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm leading-relaxed">
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <div class="font-bold text-emerald-900 mb-1">✅ 高度適合用圖片呈現（系統直接拍攝）</div>
+                    <ul class="list-disc list-inside text-emerald-950 space-y-1 text-xs">
+                        <li><strong>具象名詞與文化實物：</strong>如「珍珠奶茶、除濕機、發票、春聯、粽子、居留證」。</li>
+                        <li><strong>可視化動作與明顯狀態：</strong>如「熬夜、刷卡、打工、打折、潮濕、迷路、感冒」。</li>
+                        <li><strong>空間方位與結果／趨向補語：</strong>如「放進去、拿出來、掛在牆上、穿起來很合身」。</li>
+                        <li><strong>前後變化與條件對比句型：</strong>透過「雙格前後對比（2-Panel）」可清楚呈現，如「越……越……、變胖了、要是……就……」。</li>
+                    </ul>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                    <div class="font-bold text-amber-900 mb-1">⚠️ 勉強適合（需搭配情境對比或教師口頭引導）</div>
+                    <p class="text-xs text-amber-950">如「羨慕、親切、後悔、幸好、差一點、不但……而且……」。單張靜態照片容易產生歧義，系統會自動設計強烈的表情或雙格對比，並提醒教師搭配口頭情境提問。</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+                    <div class="font-bold text-rose-900 mb-1">🚫 不建議用單張圖片呈現（系統會主動攔截並提供替代教法）</div>
+                    <ul class="list-disc list-inside text-rose-950 space-y-1 text-xs">
+                        <li><strong>純抽象邏輯連詞與語氣副詞：</strong>如「畢竟、難免、何況、總而言之、究竟、居然、倒不如」。這些詞彙無法用單一畫面讓學生看圖猜出，硬畫只會讓學生誤解畫面物體。</li>
+                        <li><strong>純時間概念與抽象制度詞：</strong>如「否則、萬一、一再、逐漸、觀念、氣氛」。系統會建議改用「情境對話填空、時間軸板書或例句對比」教學（教師仍可手動按強制試拍）。</li>
+                    </ul>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
+                    <div class="font-bold text-sky-900 mb-1">🛡️ 嚴格防超綱機制（i+1 詞彙控制）</div>
+                    <p class="text-xs text-sky-950">系統會根據教師選擇的《當代中文》冊別（第一冊～第六冊），嚴格過濾配套例句、課堂提問與畫面元素，確保不出現高於該冊程度的生難字詞，畫面內也不印製任何超綱文字。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右側滑出式：備課圖庫抽屜 -->
+    <div id="galleryModal" class="fixed inset-0 bg-stone-900/45 backdrop-blur-2xs z-50 hidden justify-end">
+        <div class="bg-white w-full max-w-md h-full shadow-2xl border-l border-cream-200 flex flex-col">
+            <div class="p-4 border-b border-cream-200 flex items-center justify-between bg-cream-50">
+                <div>
+                    <h3 class="text-base font-bold text-stone-900">🗂️ 寫實攝影備課圖庫</h3>
+                    <p class="text-xs text-stone-500">已拍攝的真實照片與不超綱例句保存在此</p>
+                </div>
+                <button type="button" onclick="toggleGalleryDrawer()" class="w-8 h-8 rounded-lg bg-white border border-stone-200 text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
+            </div>
+            <div id="galleryListContainer" class="flex-1 overflow-y-auto p-4 space-y-3">
+                <div class="text-xs text-stone-400 text-center py-10">目前圖庫尚無照片，審核並拍攝後會自動存入。</div>
+            </div>
+            <div class="p-4 border-t border-cream-200 bg-cream-50 flex gap-2">
+                <button type="button" onclick="exportGallerySummary()" class="flex-1 bg-terra-600 hover:bg-terra-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition cursor-pointer">
+                    📥 匯出備課教學清單 (.txt)
+                </button>
+                <button type="button" onclick="clearGallery()" class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold py-2.5 px-3 rounded-xl transition cursor-pointer">
+                    清空
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 浮動 Toast 提示 -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-stone-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-xl opacity-0 translate-y-3 pointer-events-none transition-all duration-200 z-50"></div>
+
+<script>
+// =========================================================================
+// 1. 5 種截然不同的寫實攝影風格（按什麼風格出現什麼風格）
+// =========================================================================
+const PHOTO_STYLES = {
+    documentary: {
+        id: "documentary",
+        name: "台灣日常紀實街拍",
+        badge: "台灣日常紀實街拍・35mm",
+        desc: "35mm 紀實鏡頭、台灣自然日光、真實街頭與校園生活感、f/4 清晰環境景深",
+        colorDot: "bg-emerald-600",
+        promptDirective: "35mm street documentary photography, overcast natural Taiwan daylight, candid unposed composition, realistic muted urban colors, authentic Taipei/Taichung street & campus atmosphere, f/4 deep depth of field.",
+        explanation: "採用 35mm 街拍紀實鏡頭與台灣自然日光，保留教室、街頭與家庭的真實環境細節。"
+    },
+    cinematic: {
+        id: "cinematic",
+        name: "電影戲劇劇照感",
+        badge: "電影戲劇劇照感・50mm f/1.4",
+        desc: "50mm 變形寬銀幕電影鏡頭、戲劇明暗光影、青橙色調、f/1.4 淺景深背景虛化",
+        colorDot: "bg-indigo-600",
+        promptDirective: "Anamorphic 50mm cinema film still, dramatic moody directional lighting, rich teal-and-orange cinema color grading, shallow depth of field f/1.4 with creamy bokeh, emotional dramatic tension.",
+        explanation: "採用 50mm f/1.4 電影鏡頭與戲劇性青橙光影，背景自然虛化，強烈凸顯人物表情與語法因果張力。"
+    },
+    commercial: {
+        id: "commercial",
+        name: "明亮商業教材攝影",
+        badge: "明亮商業教材攝影・高調清晰",
+        desc: "高調明亮柔和棚拍光、乾淨整潔現代背景、真實飽滿色彩、動作與實物邊緣銳利",
+        colorDot: "bg-sky-500",
+        promptDirective: "Bright high-key commercial studio & lifestyle photography, crisp clean softbox lighting, tidy uncluttered modern background, vivid true-to-life colors, sharp product/action clarity, f/5.6.",
+        explanation: "採用高調明亮商業攝影棚光線與整潔背景，主體動作與實物輪廓清晰俐落，最適合教室大螢幕投影。"
+    },
+    vintage_film: {
+        id: "vintage_film",
+        name: "溫暖底片懷舊風",
+        badge: "溫暖底片懷舊風・Kodak Portra 400",
+        desc: "Kodak Portra 400 35mm 膠片、黃金時刻暖陽逆光、細膩底片顆粒、溫馨團聚氛圍",
+        colorDot: "bg-amber-500",
+        promptDirective: "Shot on Kodak Portra 400 35mm analog film, warm golden hour sunlight, nostalgic amber tones, gentle organic film grain, soft warm shadows, cozy Taiwanese family/festival atmosphere.",
+        explanation: "採用 Kodak Portra 400 底片色調與黃金時刻暖陽，呈現細膩膠片顆粒與台灣節日家庭溫馨氛圍。"
+    },
+    news_closeup: {
+        id: "news_closeup",
+        name: "高對比現場特寫",
+        badge: "高對比現場特寫・85mm 紀實",
+        desc: "85mm 長焦新聞紀實特寫、高對比自然側光、聚焦手部動作與表情細節、真實紋理",
+        colorDot: "bg-rose-600",
+        promptDirective: "Photojournalism close-up shot on 85mm telephoto lens, high-contrast natural lighting, tight framing focusing on hands, facial expression, and immediate physical details, raw realistic texture.",
+        explanation: "採用 85mm 長焦新聞紀實近距離特寫與高對比側光，精準鎖定手部動作與神態。"
+    }
+};
+
+// =========================================================================
+// 2. 應用程式狀態管理（教師自由輸入 + AI 教學審核結果）
+// =========================================================================
+let currentMode = "vocab"; // 'vocab' | 'grammar'
+let currentPhotoStyle = "documentary";
+let currentStaticImageUrl = "";
+let savedGallery = [];
+
+// 目前審核後的教學資料結構
+let currentAuditData = {
+    targetWord: "熬夜",
+    pinyin: "áoyè",
+    pos: "離合詞 V-sep",
+    suitability: "suitable", // 'suitable' | 'conditional' | 'unsuitable'
+    reason: "「熬夜」具備明確的時間線索（深夜窗外黑夜、檯燈照明）與生理狀態（疲倦揉眼、書桌堆滿課本），學生看圖即可直覺理解詞義，不需依賴文字說明。",
+    alternativeAdvice: "",
+    recommendedLayout: "single", // 'single' | 'split'
+    visualSceneEn: "Late at night in a Taiwanese university dormitory room, a tired international male student studies Chinese textbooks under a warm desk lamp beside a mug of tea while dark night is visible outside the window.",
+    exampleZh: "他每天熬夜念書，可是還是差一點被當。",
+    examplePy: "Tā měitiān áoyè niànshū, kěshì háishi chà yīdiǎn bèi dāng.",
+    questions: [
+        "請看窗外跟檯燈，現在是白天還是半夜？",
+        "他每天熬夜做什麼？"
+    ],
+    syllabusCheckNote: "已嚴格限制在《當代中文》第三冊及以下詞彙範圍，無任何超綱字詞。"
+};
+
+// =========================================================================
+// 3. 左側設定與互動切換
+// =========================================================================
+function renderPhotoStyleSelector() {
+    const container = document.getElementById("photoStyleGrid");
+    container.innerHTML = "";
+
+    Object.values(PHOTO_STYLES).forEach(style => {
+        const isSelected = currentPhotoStyle === style.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = isSelected
+            ? "w-full text-left p-2 rounded-xl border-2 border-terra-600 bg-terra-50/90 shadow-2xs transition cursor-pointer flex items-start gap-2.5"
+            : "w-full text-left p-2 rounded-xl border border-stone-200 bg-white hover:bg-cream-50 hover:border-stone-300 transition cursor-pointer flex items-start gap-2.5";
+        btn.onclick = () => selectPhotoStyle(style.id);
+
+        btn.innerHTML = `
+            <span class="w-3 h-3 rounded-full ${style.colorDot} mt-1 shrink-0 ring-2 ring-white shadow-2xs"></span>
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold ${isSelected ? 'text-terra-900' : 'text-stone-800'}">${style.name}</span>
+                    ${isSelected ? '<span class="text-[10px] font-bold bg-terra-600 text-white px-2 py-0.5 rounded-full">已選此風格</span>' : ''}
+                </div>
+                <p class="text-[11px] ${isSelected ? 'text-terra-800' : 'text-stone-500'} mt-0.5 leading-snug">${style.desc}</p>
+            </div>
+        `;
+        container.appendChild(btn);
+    });
+}
+
+function selectPhotoStyle(styleId) {
+    currentPhotoStyle = styleId;
+    renderPhotoStyleSelector();
+    renderPedagogyDetails();
+    showToast(`📷 已切換攝影風格：「${PHOTO_STYLES[styleId].name}」`);
+}
+
+function switchTargetMode(mode) {
+    currentMode = mode;
+    const vocabBtn = document.getElementById("modeVocabBtn");
+    const grammarBtn = document.getElementById("modeGrammarBtn");
+
+    if (mode === "vocab") {
+        vocabBtn.className = "py-1.5 px-3 rounded-lg text-xs font-bold bg-white text-terra-700 shadow-2xs transition cursor-pointer";
+        grammarBtn.className = "py-1.5 px-3 rounded-lg text-xs font-bold text-stone-600 hover:text-stone-900 transition cursor-pointer";
+    } else {
+        grammarBtn.className = "py-1.5 px-3 rounded-lg text-xs font-bold bg-white text-terra-700 shadow-2xs transition cursor-pointer";
+        vocabBtn.className = "py-1.5 px-3 rounded-lg text-xs font-bold text-stone-600 hover:text-stone-900 transition cursor-pointer";
+    }
+    renderPedagogyDetails();
+}
+
+function fillTeacherPreset(bookLevel, lessonNote, mode, target, context) {
+    document.getElementById("bookLevelSelect").value = bookLevel;
+    document.getElementById("lessonNoteInput").value = lessonNote;
+    switchTargetMode(mode);
+    document.getElementById("teacherTargetInput").value = target;
+    document.getElementById("teacherContextInput").value = context;
+    showToast(`✍️ 已填入測試案例：「${target}」，可點擊審核或拍攝`);
+}
+
+function onAspectChange() {
+    const aspect = document.getElementById("aspectSelect").value;
+    const wrapper = document.getElementById("photoStageWrapper");
+    if (aspect === "16:9") {
+        wrapper.className = "w-full aspect-video rounded-xl overflow-hidden shadow-md border border-stone-300 bg-stone-900 relative flex items-center justify-center transition-all duration-300";
+    } else if (aspect === "4:3") {
+        wrapper.className = "w-full max-w-xl aspect-[4/3] rounded-xl overflow-hidden shadow-md border border-stone-300 bg-stone-900 relative flex items-center justify-center transition-all duration-300";
+    } else {
+        wrapper.className = "w-full max-w-md aspect-square rounded-xl overflow-hidden shadow-md border border-stone-300 bg-stone-900 relative flex items-center justify-center transition-all duration-300";
+    }
+}
+
+function onNoTextToggleChange() {
+    const noText = document.getElementById("noTextToggle").checked;
+    if (noText) {
+        document.getElementById("subtitleOverlayToggle").checked = false;
+        toggleSubtitlePreview();
+    }
+    renderPedagogyDetails();
+}
+
+function toggleSubtitlePreview() {
+    const checked = document.getElementById("subtitleOverlayToggle").checked;
+    document.getElementById("subtitleOverlayBar").classList.toggle("hidden", !checked);
+}
+
+// =========================================================================
+// 4. 建構嚴格寫實攝影英文指令（確保 100% 真實照片＋無文字干擾）
+// =========================================================================
+function buildPhotographicPrompt(sceneDescription, isSplitPanel = false) {
+    const styleObj = PHOTO_STYLES[currentPhotoStyle];
+    const noText = document.getElementById("noTextToggle").checked;
+
+    const splitRule = isSplitPanel
+        ? "COMPOSITION: Clean 2-panel side-by-side split-screen comparison real photograph divided by a thin crisp white vertical line. Left panel shows the initial state/condition; Right panel shows the resulting contrast."
+        : "COMPOSITION: Single cohesive real-world photograph capturing the exact moment naturally.";
+
+    const textRule = noText
+        ? "NO-TEXT CONSTRAINT: Pure visual photograph with ZERO overlaid text, ZERO Chinese characters, ZERO English captions, ZERO speech bubbles, and ZERO watermarks."
+        : "NO-TEXT CONSTRAINT: No floating subtitles or speech bubbles.";
+
+    const realismLock = "CRITICAL REALISM MANDATE: Genuine candid real-world photograph, shot on DSLR/mirrorless camera, authentic Taiwanese everyday environment, natural human skin textures and real fabric folds. STRICTLY NO cartoon, NO anime, NO illustration, NO 3D render, NO painting, NO drawing.";
+
+    return [
+        `PHOTOGRAPHIC STYLE (${styleObj.name}): ${styleObj.promptDirective}`,
+        splitRule,
+        `TEXTBOOK SCENE: ${sceneDescription}`,
+        textRule,
+        realismLock
+    ].join("\n\n");
+}
+
+// =========================================================================
+// 5. Gemini API 呼叫（1. 教學適用性與防超綱審核 API  2. 寫實攝影生成 API）
+// =========================================================================
+async function fetchWithBackoff(url, options, maxRetries = 3) {
+    let delay = 1000;
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+            const response = await fetch(url, options);
+            if (response.ok) return await response.json();
+            if (response.status === 429 || response.status >= 500) {
+                if (attempt < maxRetries) {
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                    continue;
+                }
+            }
+            const errTxt = await response.text();
+            throw new Error(`HTTP ${response.status}: ${errTxt}`);
+        } catch (err) {
+            if (attempt === maxRetries) throw err;
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+        }
+    }
+}
+
+// -------------------------------------------------------------------------
+// 步驟 A：呼叫 Gemini 進行「是否適合圖片呈現」＋「防超綱詞彙控制」專家審核
+// -------------------------------------------------------------------------
+async function auditTeacherInputWithGemini() {
+    const targetWord = document.getElementById("teacherTargetInput").value.trim();
+    const teacherContext = document.getElementById("teacherContextInput").value.trim();
+    const bookLevel = document.getElementById("bookLevelSelect").value;
+    const lessonNote = document.getElementById("lessonNoteInput").value.trim();
+    const targetTypeLabel = currentMode === "vocab" ? "生詞（詞彙）" : "語法點（句型）";
+
+    const apiKey = ""; // Canvas 環境自動注入
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+    const systemPrompt = `你是一位資深的台灣對外華語（TCFL）教學專家與《當代中文課程》（A Course in Contemporary Chinese）第一冊至第六冊教材編審顧問。
+教師剛剛輸入了一個想要製作「寫實攝影示意圖」的目標生詞或語法點。請你進行兩項嚴格專業審查，並以純 JSON 格式回覆：
+
+【審查一：是否適合用圖片呈現（Visualizability Assessment）】
+1. "suitable"（高度適合）：具體事物、台灣生活實景、明確動作、表情狀態、空間方位、或可用「雙格前後對比（split）」清楚呈現的變化/條件句型。
+2. "conditional"（勉強適合）：抽象情緒或關係（如：羨慕、親切、幸好、不但……而且……），單張照片需靠強烈表情或雙格對比才能看懂，需提醒教師搭配口頭引導。
+3. "unsuitable"（不適合用圖片）：純邏輯連接副詞、語氣副詞、抽象制度或無法視覺化的虛詞（如：畢竟、難免、何況、居然、總而言之、觀念、否則、一再）。如果硬畫只會讓學生誤解畫面物體，必須判定為 "unsuitable"，並在 alternativeAdvice 中用繁體中文給老師具體的替代教法（例如：時間軸板書、情境對話填空、前後句配對等）。
+
+【審查二：嚴格防超綱詞彙控制（Anti-Out-of-Syllabus Control）】
+- 教師指定的學生程度上限為：【${bookLevel}】（課次備註：${lessonNote || "無"}）。
+- 你產出的「exampleZh（配套例句）」與「questions（2題課堂互動提問）」**只能使用《當代中文課程》該冊及以下等級的常用基礎詞彙**（例如第一冊就只能用最基礎的「我、你、他、吃、喝、買、去、喜歡、很、不、嗎」等詞彙，絕對不能出現成語或高冊別難詞！）。
+- 「visualSceneEn」必須是一段詳細的英文真實攝影場景描述，設定在台灣真實生活環境（如台北街頭、超商、大學教室、台灣家庭），且畫面中不包含任何文字看板需求。`;
+
+    const userMessage = `【學生程度上限】${bookLevel}（${lessonNote}）
+【教學類型】${targetTypeLabel}
+【教師輸入目標】${targetWord}
+【教師補充課文或情境】${teacherContext || "（教師未填寫，請依該冊常見台灣生活情境自動設計）"}`;
+
+    const payload = {
+        contents: [{ role: "user", parts: [{ text: userMessage }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+                type: "OBJECT",
+                properties: {
+                    targetWord: { type: "STRING" },
+                    pinyin: { type: "STRING" },
+                    pos: { type: "STRING" },
+                    suitability: { type: "STRING", enum: ["suitable", "conditional", "unsuitable"] },
+                    reason: { type: "STRING" },
+                    alternativeAdvice: { type: "STRING" },
+                    recommendedLayout: { type: "STRING", enum: ["single", "split"] },
+                    visualSceneEn: { type: "STRING" },
+                    exampleZh: { type: "STRING" },
+                    examplePy: { type: "STRING" },
+                    questions: { type: "ARRAY", items: { type: "STRING" } },
+                    syllabusCheckNote: { type: "STRING" }
+                },
+                required: [
+                    "targetWord", "pinyin", "pos", "suitability", "reason",
+                    "alternativeAdvice", "recommendedLayout", "visualSceneEn",
+                    "exampleZh", "examplePy", "questions", "syllabusCheckNote"
+                ]
+            }
+        }
+    };
+
+    const result = await fetchWithBackoff(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    });
+
+    const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    return JSON.parse(rawText);
+}
+
+// -------------------------------------------------------------------------
+// 步驟 B：呼叫 Gemini 真實攝影引擎（gemini-3.1-flash-image）拍攝真實照片
+// -------------------------------------------------------------------------
+async function callGeminiRealPhotoApi(promptText, aspectRatio = "16:9") {
+    const apiKey = ""; // Canvas 環境自動注入
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+
+    const payload = {
+        contents: [{
+            role: "user",
+            parts: [{ text: promptText }]
+        }],
+        generationConfig: {
+            responseModalities: ["IMAGE"],
+            imageConfig: {
+                aspectRatio: aspectRatio
+            }
+        }
+    };
+
+    const result = await fetchWithBackoff(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    });
+
+    const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+    if (!imgPart || !imgPart.inlineData?.data) {
+        throw new Error("未收到照片資料");
+    }
+    const mimeType = imgPart.inlineData.mimeType || "image/png";
+    return `data:${mimeType};base64,${imgPart.inlineData.data}`;
+}
+
+// =========================================================================
+// 6. 主流程控制：「僅判定適不適合」與「審核並拍攝寫實照片」
+// =========================================================================
+function setButtonsDisabled(disabled) {
+    document.getElementById("evaluateOnlyBtn").disabled = disabled;
+    document.getElementById("mainGenerateBtn").disabled = disabled;
+}
+
+async function runPedagogicalEvaluationOnly() {
+    const targetWord = document.getElementById("teacherTargetInput").value.trim();
+    if (!targetWord) {
+        showToast("⚠️ 請先輸入要教的生詞或語法點！");
+        document.getElementById("teacherTargetInput").focus();
+        return;
+    }
+
+    setButtonsDisabled(true);
+    document.getElementById("photoLoadingTitle").textContent = `正在審核「${targetWord}」的教學適配性與防超綱詞彙...`;
+    document.getElementById("photoLoadingSub").textContent = "依據華語教學視覺化原則與《當代中文》冊別詞彙庫進行把關";
+    document.getElementById("photoLoadingOverlay").classList.remove("hidden");
+    document.getElementById("photoErrorBar").classList.add("hidden");
+
+    try {
+        const audit = await auditTeacherInputWithGemini();
+        applyAuditResultToUI(audit);
+        showToast(`🔍 已完成「${audit.targetWord}」的圖片適配性與防超綱審核！`);
+    } catch (err) {
+        document.getElementById("photoErrorText").textContent = "AI 審核連線暫時繁忙，請點擊重試。";
+        document.getElementById("photoErrorBar").classList.remove("hidden");
+    } finally {
+        document.getElementById("photoLoadingOverlay").classList.add("hidden");
+        setButtonsDisabled(false);
+    }
+}
+
+async function evaluateAndGeneratePhoto(forceGenerate = false) {
+    const targetWord = document.getElementById("teacherTargetInput").value.trim();
+    if (!targetWord) {
+        showToast("⚠️ 請先輸入要教的生詞或語法點！");
+        document.getElementById("teacherTargetInput").focus();
+        return;
+    }
+
+    setButtonsDisabled(true);
+    document.getElementById("photoErrorBar").classList.add("hidden");
+    document.getElementById("photoLoadingTitle").textContent = `1/2 正在審核「${targetWord}」是否適合圖片＆檢查超綱...`;
+    document.getElementById("photoLoadingSub").textContent = "先確認教學視覺適配性，再啟動寫實攝影拍攝";
+    document.getElementById("photoLoadingOverlay").classList.remove("hidden");
+
+    try {
+        // 先執行教學適配性與防超綱審核
+        const audit = await auditTeacherInputWithGemini();
+        applyAuditResultToUI(audit);
+
+        // 若判定為「不適合用圖片」且老師沒有按「強制試拍」，則自動停止生成圖片並提示替代教法
+        if (audit.suitability === "unsuitable" && !forceGenerate) {
+            document.getElementById("generatedPhotoImg").classList.add("hidden");
+            document.getElementById("photoEmptyState").classList.remove("hidden");
+            document.getElementById("photoEmptyIcon").textContent = "🚫";
+            document.getElementById("photoEmptyTitle").textContent = `系統判定「${audit.targetWord}」不建議用單張圖片呈現`;
+            document.getElementById("photoEmptyDesc").textContent = "已為您自動攔截出圖並生成不超綱例句與替代教法（上方卡片）。若仍想試拍，可點擊「⚠️ 仍要強制試拍看看」。";
+            showToast(`🚫 「${audit.targetWord}」屬純抽象詞彙，已為您攔截出圖並提供替代教法`);
+            return;
+        }
+
+        // 通過審核（或教師強制試拍），開始拍攝寫實照片
+        const styleObj = PHOTO_STYLES[currentPhotoStyle];
+        const layoutChoice = document.getElementById("layoutSelect").value;
+        const isSplit = layoutChoice === "auto"
+            ? (audit.recommendedLayout === "split")
+            : (layoutChoice === "split");
+        const aspect = document.getElementById("aspectSelect").value;
+
+        const promptText = buildPhotographicPrompt(audit.visualSceneEn, isSplit);
+        document.getElementById("rawPromptPreview").textContent = promptText;
+
+        document.getElementById("photoLoadingTitle").textContent = `2/2 審核通過！正以「${styleObj.name}」拍攝真實照片...`;
+        document.getElementById("photoLoadingSub").textContent = "透過 Gemini 寫實攝影引擎拍攝台灣實景（100% 真實照片，零卡通）";
+
+        const dataUrl = await callGeminiRealPhotoApi(promptText, aspect);
+        currentStaticImageUrl = dataUrl;
+
+        const imgEl = document.getElementById("generatedPhotoImg");
+        imgEl.src = dataUrl;
+        imgEl.classList.remove("hidden");
+        document.getElementById("photoEmptyState").classList.add("hidden");
+
+        // 存入備課圖庫
+        addToGallery({
+            word: audit.targetWord,
+            py: audit.pinyin,
+            bookLevel: document.getElementById("bookLevelSelect").value,
+            sZh: audit.exampleZh,
+            styleName: styleObj.name,
+            styleId: currentPhotoStyle,
+            imageUrl: dataUrl
+        });
+
+        showToast(`📸 已完成「${audit.targetWord}」（${styleObj.name}）真實照片拍攝！`);
+    } catch (err) {
+        document.getElementById("photoErrorText").textContent = "審核或拍攝連線暫時繁忙，請點擊右側重新執行。";
+        document.getElementById("photoErrorBar").classList.remove("hidden");
+    } finally {
+        document.getElementById("photoLoadingOverlay").classList.add("hidden");
+        setButtonsDisabled(false);
+    }
+}
+
+// =========================================================================
+// 7. 將 AI 審核結果渲染至畫面卡片
+// =========================================================================
+function applyAuditResultToUI(audit) {
+    const bookLevel = document.getElementById("bookLevelSelect").value;
+    currentAuditData = {
+        targetWord: audit.targetWord || document.getElementById("teacherTargetInput").value.trim(),
+        pinyin: audit.pinyin || "",
+        pos: audit.pos || (currentMode === "vocab" ? "生詞" : "語法點"),
+        suitability: audit.suitability || "suitable",
+        reason: audit.reason || "",
+        alternativeAdvice: audit.alternativeAdvice || "",
+        recommendedLayout: audit.recommendedLayout || "single",
+        visualSceneEn: audit.visualSceneEn || "",
+        exampleZh: audit.exampleZh || "",
+        examplePy: audit.examplePy || "",
+        questions: Array.isArray(audit.questions) && audit.questions.length > 0 ? audit.questions : ["請用這個詞說一句話。"],
+        syllabusCheckNote: audit.syllabusCheckNote || `已鎖定在${bookLevel}詞彙範圍內。`
+    };
+
+    const card = document.getElementById("verdictCard");
+    const badge = document.getElementById("verdictBadge");
+    const altBox = document.getElementById("verdictAlternativeBox");
+
+    if (currentAuditData.suitability === "suitable") {
+        card.className = "bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-emerald-200 space-y-3 transition-all";
+        badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300";
+        badge.textContent = "✅ 高度適合用寫實圖片呈現";
+        altBox.classList.add("hidden");
+    } else if (currentAuditData.suitability === "conditional") {
+        card.className = "bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-amber-300 space-y-3 transition-all";
+        badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-950 border border-amber-300";
+        badge.textContent = "⚠️ 勉強適合（建議搭配雙格對比與口頭引導）";
+        altBox.classList.remove("hidden");
+        document.getElementById("verdictAlternativeText").textContent = currentAuditData.alternativeAdvice;
+    } else {
+        card.className = "bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-rose-300 space-y-3 transition-all";
+        badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-950 border border-rose-300";
+        badge.textContent = "🚫 不適合用單張圖片呈現（純抽象詞彙）";
+        altBox.classList.remove("hidden");
+        document.getElementById("verdictAlternativeText").textContent = currentAuditData.alternativeAdvice;
+    }
+
+    document.getElementById("verdictLevelBadge").textContent = `基準：${bookLevel.split("（")[0]}`;
+    document.getElementById("verdictMethodBadge").textContent =
+        currentAuditData.recommendedLayout === "split" ? "建議構圖：雙格前後對比 (2-Panel)" : "建議構圖：單一實景特寫";
+    document.getElementById("verdictReasonText").textContent = currentAuditData.reason;
+    document.getElementById("antiOutOfSyllabusStatus").textContent = `🛡️ 防超綱審核通過：${currentAuditData.syllabusCheckNote}`;
+
+    renderPedagogyDetails();
+}
+
+function renderPedagogyDetails() {
+    const styleObj = PHOTO_STYLES[currentPhotoStyle];
+    const bookLevel = document.getElementById("bookLevelSelect").value;
+    const showPinyin = document.getElementById("showPinyinToggle").checked;
+    const prefix = currentMode === "vocab" ? "生詞" : "語法";
+
+    document.getElementById("badgeCurrentTarget").textContent =
+        `${prefix}：${currentAuditData.targetWord}${currentAuditData.pinyin ? ` (${currentAuditData.pinyin})` : ""}`;
+    document.getElementById("badgeActiveStyle").textContent = `📷 ${styleObj.name}`;
+    document.getElementById("photoStyleCornerBadge").textContent = styleObj.badge;
+
+    document.getElementById("exampleLevelTag").textContent = `嚴格限定《當代中文》${bookLevel.split("（")[0]}及以下詞彙（絕不超綱）`;
+    document.getElementById("posBadge").textContent = currentAuditData.pos;
+    document.getElementById("recSentenceZh").textContent = currentAuditData.exampleZh;
+    document.getElementById("subtitleOverlayText").textContent = currentAuditData.exampleZh;
+
+    const pyEl = document.getElementById("recSentencePy");
+    pyEl.textContent = currentAuditData.examplePy;
+    pyEl.classList.toggle("hidden", !showPinyin);
+
+    document.getElementById("designLogicText").textContent =
+        `【${styleObj.name}】${styleObj.explanation} 情境畫面已依「${bookLevel.split("（")[0]}」學習者背景量身設計，且嚴格排除畫面干擾文字。`;
+
+    const qList = document.getElementById("classroomQuestionsList");
+    qList.innerHTML = "";
+    currentAuditData.questions.forEach(q => {
+        const li = document.createElement("li");
+        li.textContent = q;
+        qList.appendChild(li);
+    });
+
+    const layoutChoice = document.getElementById("layoutSelect").value;
+    const isSplit = layoutChoice === "auto"
+        ? (currentAuditData.recommendedLayout === "split")
+        : (layoutChoice === "split");
+    document.getElementById("rawPromptPreview").textContent =
+        buildPhotographicPrompt(currentAuditData.visualSceneEn, isSplit);
+}
+
+// =========================================================================
+// 8. 下載 PNG 圖卡、備課圖庫與教學說明彈窗
+// =========================================================================
+function downloadStaticPng() {
+    if (!currentStaticImageUrl) {
+        showToast("⚠️ 請先拍攝寫實攝影示意圖！");
+        return;
+    }
+    const includeSub = document.getElementById("subtitleOverlayToggle").checked;
+    const subText = document.getElementById("subtitleOverlayText").textContent;
+
+    const img = new Image();
+    img.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth || 1280;
+        canvas.height = img.naturalHeight || 720;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        if (includeSub && subText) {
+            const padX = Math.round(canvas.width * 0.04);
+            const barH = Math.round(canvas.height * 0.11);
+            const barY = canvas.height - barH - Math.round(canvas.height * 0.03);
+            ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
+            ctx.beginPath();
+            ctx.roundRect(padX, barY, canvas.width - padX * 2, barH, 14);
+            ctx.fill();
+
+            ctx.fillStyle = "#FEF3C7";
+            const fontSize = Math.max(20, Math.round(canvas.height * 0.035));
+            ctx.font = `bold ${fontSize}px "Noto Sans TC", sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(subText, canvas.width / 2, barY + barH / 2, canvas.width - padX * 3);
+        }
+
+        const safeName = currentAuditData.targetWord.replace(/[\\/:*?"<>|]/g, "_");
+        const a = document.createElement("a");
+        a.href = canvas.toDataURL("image/png");
+        a.download = `當代中文_${safeName}_${PHOTO_STYLES[currentPhotoStyle].name}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast(`📥 已下載「${currentAuditData.targetWord}」寫實攝影 PNG 圖卡！`);
+    };
+    img.src = currentStaticImageUrl;
+}
+
+function toggleGuideModal() {
+    const modal = document.getElementById("guideModal");
+    if (modal.classList.contains("hidden")) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+    } else {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    }
+}
+
+function addToGallery(entry) {
+    savedGallery.unshift(entry);
+    updateGalleryUI();
+}
+
+function updateGalleryUI() {
+    document.getElementById("galleryCountBadge").textContent = savedGallery.length;
+    const container = document.getElementById("galleryListContainer");
+    container.innerHTML = "";
+
+    if (savedGallery.length === 0) {
+        container.innerHTML = `<div class="text-xs text-stone-400 text-center py-10">目前圖庫尚無照片，審核並拍攝後會自動存入。</div>`;
+        return;
+    }
+
+    savedGallery.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "p-3 rounded-xl bg-cream-50 border border-cream-200 flex items-center gap-3";
+        card.innerHTML = `
+            <img src="${item.imageUrl}" alt="${item.word}" class="w-20 h-14 object-cover rounded-lg border border-stone-300 shrink-0">
+            <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1">
+                    <span class="font-bold text-xs text-stone-900">${item.word}</span>
+                    <span class="text-[10px] bg-stone-800 text-amber-200 px-1.5 py-0.5 rounded">${item.styleName}</span>
+                </div>
+                <p class="text-[11px] text-stone-600 truncate mt-1">${item.sZh}</p>
+            </div>
+            <button type="button" onclick="loadFromGallery(${idx})" class="shrink-0 bg-white hover:bg-terra-600 text-terra-700 hover:text-white border border-terra-300 text-xs font-bold px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+                載入
+            </button>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function loadFromGallery(idx) {
+    const entry = savedGallery[idx];
+    if (!entry) return;
+    currentStaticImageUrl = entry.imageUrl;
+    const imgEl = document.getElementById("generatedPhotoImg");
+    imgEl.src = currentStaticImageUrl;
+    imgEl.classList.remove("hidden");
+    document.getElementById("photoEmptyState").classList.add("hidden");
+    selectPhotoStyle(entry.styleId);
+    toggleGalleryDrawer();
+    showToast(`📂 已載入「${entry.word}」（${entry.styleName}）`);
+}
+
+function toggleGalleryDrawer() {
+    const modal = document.getElementById("galleryModal");
+    if (modal.classList.contains("hidden")) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+    } else {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    }
+}
+
+function clearGallery() {
+    savedGallery = [];
+    updateGalleryUI();
+    showToast("🗑️ 已清空備課圖庫");
+}
+
+function exportGallerySummary() {
+    if (savedGallery.length === 0) {
+        showToast("⚠️ 圖庫目前沒有資料可匯出");
+        return;
+    }
+    let txt = "《當代中文課程》寫實攝影備課清單（含防超綱例句）\n==================================================\n\n";
+    savedGallery.forEach((item, i) => {
+        txt += `${i + 1}. 【${item.word}】 (${item.py})｜程度：${item.bookLevel}｜風格：${item.styleName}\n   不超綱例句：${item.sZh}\n\n`;
+    });
+    const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "當代中文_寫實攝影備課清單.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast("📥 已匯出備課教學清單 (.txt)！");
+}
+
+function copyPedagogy() {
+    const text = `【目標項目】${currentAuditData.targetWord} (${currentAuditData.pinyin})\n` +
+                 `【程度基準】${document.getElementById("bookLevelSelect").value}\n` +
+                 `【圖片適配性】${document.getElementById("verdictBadge").textContent}\n` +
+                 `【不超綱例句】${currentAuditData.exampleZh}\n` +
+                 `【課堂提問】\n- ${currentAuditData.questions.join("\n- ")}`;
+    const temp = document.createElement("textarea");
+    temp.value = text;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand("copy");
+    document.body.removeChild(temp);
+    showToast("📋 已複製不超綱例句與課堂提問！");
+}
+
+function resetDefaults() {
+    fillTeacherPreset(
+        "第三冊（中級基礎・B1）",
+        "第三冊 L1 選課",
+        "vocab",
+        "熬夜",
+        "安德思每天熬夜念書，可是還是差一點被當。"
+    );
+    currentPhotoStyle = "documentary";
+    document.getElementById("layoutSelect").value = "auto";
+    document.getElementById("aspectSelect").value = "16:9";
+    document.getElementById("noTextToggle").checked = true;
+    document.getElementById("subtitleOverlayToggle").checked = false;
+    toggleSubtitlePreview();
+    onAspectChange();
+    renderPhotoStyleSelector();
+    renderPedagogyDetails();
+}
+
+function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.remove("opacity-0", "translate-y-3");
+    toast.classList.add("opacity-100", "translate-y-0");
+    setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-3");
+    }, 2800);
+}
+
+// =========================================================================
+// 9. 初始化載入
+// =========================================================================
+window.addEventListener("DOMContentLoaded", () => {
+    renderPhotoStyleSelector();
+    renderPedagogyDetails();
+    evaluateAndGeneratePhoto(false);
+});
+</script>
+</body>
+</html>
